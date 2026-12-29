@@ -50,6 +50,37 @@
     .pill { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 6px 8px; display: flex; justify-content: space-between; font-size: 12px; }
     .pill.act { border-color: #38bdf8; background: #0f172a; }
     .ft { text-align: center; font-size: 11px; color: #64748b; margin-top: 10px; }
+    .htp-btn {
+  width: 100%;
+  background: #0f172a99;
+  border: 1px solid #334155;
+  color: #38bdf8;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.htp-box {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 14px;
+  font-size: 12.5px;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+.htp-box p {
+  margin-bottom: 6px;
+}
+.htp-box p:last-child {
+  margin-bottom: 0;
+}
   </style>
 </head>
 <body>
@@ -60,11 +91,15 @@
         <h1>Snakes &amp; Ladders</h1>
         <p class="sub">Real physical dice. Smart shared board.</p>
       </div>
-      <div class="steps">
-        <div><b>1. Gather</b>2–4 players on 1 phone</div>
-        <div><b>2. Roll</b>Toss real dice on table</div>
-        <div><b>3. Tap</b>Enter roll to move</div>
-      </div>
+<button id="htpBtn" class="htp-btn" type="button">
+  <span>📖 How to Play</span>
+  <span id="htpArrow">▼</span>
+</button>
+<div id="htpBox" class="htp-box hide">
+  <p><strong>1. Grab Real Dice:</strong> Use 1 or 2 physical dice on your table and gather 2–4 players around one phone.</p>
+  <p><strong>2. Roll &amp; Tap:</strong> Roll your physical die on your turn, then tap the matching number on the screen to move your avatar.</p>
+  <p><strong>3. Climb &amp; Dodge:</strong> Land on green ladders to climb up, avoid red snakes that slide you down, and be the first to reach square <strong>100</strong>!</p>
+</div>
       <div class="lbl-row">
         <span class="lbl">Players</span>
         <button id="shuf" class="mini-btn" type="button">🔀 Shuffle Order</button>
@@ -153,15 +188,17 @@
     function sfxLadder() { [440, 554, 659, 880].forEach((f, i) => beep(f, "triangle", 0.14, i * 0.07)); }
     function sfxSnake() { [320, 250, 190, 130].forEach((f, i) => beep(f, "sawtooth", 0.16, i * 0.08)); }
     function sfxWin() { [523, 659, 784, 1046].forEach((f, i) => beep(f, "triangle", 0.25, i * 0.1)); }
-
-    function say(txt) {
-      if (!rules.snd || !("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(txt);
-      u.rate = 1.08;
-      window.speechSynthesis.speak(u);
-    }
-
+function say(txt) {
+  if (!rules.snd || !("speechSynthesis" in window)) return;
+  setTimeout(function() {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt);
+    u.lang = "en-US";
+    u.rate = 1.02;
+    u.pitch = 1.0;
+    window.speechSynthesis.speak(u);
+  }, 150);
+}
     const plist = document.getElementById("plist");
 
     function saveInputs() {
@@ -172,25 +209,33 @@
       localStorage.setItem("pd_sl", JSON.stringify({ cnt, names, avs, rules }));
     }
 
-    function drawInputs() {
-      document.querySelectorAll(".cbtn").forEach(b => b.classList.toggle("on", Number(b.dataset.n) === cnt));
-      plist.innerHTML = "";
-      for (let i = 0; i < cnt; i++) {
-        const row = document.createElement("div");
-        row.className = "prow";
-        row.innerHTML = `<div class="av" style="background:${C[i]}" data-i="${i}">${AVS[avs[i] % AVS.length]}</div><input id="pn${i}" value="${names[i] || "Player " + (i + 1)}" maxlength="14" />`;
-        plist.appendChild(row);
-      }
-      plist.querySelectorAll(".av").forEach(a => {
-        a.onclick = () => {
-          saveInputs();
-          const i = Number(a.dataset.i);
-          avs[i] = (avs[i] + 1) % AVS.length;
-          beep(520, "sine", 0.06);
-          drawInputs();
-        };
-      });
-    }
+function drawInputs() {
+  document.querySelectorAll(".cbtn").forEach(function(b) {
+    b.classList.toggle("on", Number(b.dataset.n) === cnt);
+  });
+  plist.innerHTML = "";
+  for (let i = 0; i < cnt; i++) {
+    const row = document.createElement("div");
+    row.className = "prow";
+    row.innerHTML = '<div class="av" style="background:' + C[i] + '" data-i="' + i + '">' + AVS[avs[i] % AVS.length] + '</div><input id="pn' + i + '" value="' + (names[i] || "Player " + (i + 1)) + '" maxlength="14" />';
+    plist.appendChild(row);
+    
+    const inp = row.querySelector("input");
+    inp.oninput = function() {
+      names[i] = inp.value;
+      saveInputs();
+    };
+  }
+  plist.querySelectorAll(".av").forEach(function(a) {
+    a.onclick = function() {
+      saveInputs();
+      const i = Number(a.dataset.i);
+      avs[i] = (avs[i] + 1) % AVS.length;
+      beep(520, "sine", 0.06);
+      drawInputs();
+    };
+  });
+}
     drawInputs();
 
     document.querySelectorAll(".cbtn").forEach(b => {
@@ -391,6 +436,11 @@
       document.getElementById("v2").classList.add("hide");
       document.getElementById("v1").classList.remove("hide");
     };
+  document.getElementById("htpBtn").onclick = function() {
+  var box = document.getElementById("htpBox");
+  var isHidden = box.classList.toggle("hide");
+  document.getElementById("htpArrow").textContent = isHidden ? "▼" : "▲";
+};
   </script>
 </body>
 </html>
