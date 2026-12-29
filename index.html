@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="PhysiDigital Snakes & Ladders — Roll real physical dice and play together on one smart digital board." />
+  <title>PhysiDigital | Snakes & Ladders</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- SETUP VIEW -->
+    <div id="setupView" class="card">
+      <div class="header-wrap">
+        <span class="brand-tag">PhysiDigital</span>
+      </div>
+      <h1>🐍 Snakes & Ladders 🪜</h1>
+      <p class="subtitle">Physical Dice + Digital Smart Board</p>
+
+      <div class="section-label">Number of Players</div>
+      <div class="count-row">
+        <button class="count-btn active" data-count="2">2 Players</button>
+        <button class="count-btn" data-count="3">3 Players</button>
+        <button class="count-btn" data-count="4">4 Players</button>
+      </div>
+
+      <div class="section-label">Player Names</div>
+      <div id="playerInputs" class="player-inputs"></div>
+
+      <div class="section-label">House Rules</div>
+      <div class="rules-list">
+        <label class="rule-item">
+          <span>Bonus turn when you roll a 6</span>
+          <input type="checkbox" id="ruleBonusSix" checked />
+        </label>
+        <label class="rule-item">
+          <span>Must roll a 6 to enter the board</span>
+          <input type="checkbox" id="ruleSixToStart" />
+        </label>
+      </div>
+
+      <button id="startBtn" class="primary-btn">Start Game</button>
+      <div class="footer-brand">physidigital.com.ng</div>
+    </div>
+
+    <!-- GAME VIEW -->
+    <div id="gameView" class="hidden">
+      <div class="top-bar">
+        <div class="turn-badge">
+          <span id="turnDot" class="dot"></span>
+          <span id="turnName">Player 1's Turn</span>
+        </div>
+        <div class="top-actions">
+          <button id="undoBtn" class="icon-btn" disabled>Undo</button>
+          <button id="resetBtn" class="icon-btn">Menu</button>
+        </div>
+      </div>
+
+      <div class="board-wrap">
+        <div id="boardGrid" class="board-grid"></div>
+        <svg id="overlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+        <div id="tokensLayer" class="tokens-layer"></div>
+      </div>
+
+      <div id="statusBanner" class="status-banner">Roll your physical die and tap 1–6</div>
+
+      <div class="keypad">
+        <button class="die-btn" data-roll="1">1</button>
+        <button class="die-btn" data-roll="2">2</button>
+        <button class="die-btn" data-roll="3">3</button>
+        <button class="die-btn" data-roll="4">4</button>
+        <button class="die-btn" data-roll="5">5</button>
+        <button class="die-btn" data-roll="6">6</button>
+      </div>
+
+      <div id="scoreboard" class="scoreboard"></div>
+      <div class="footer-brand">PhysiDigital • physidigital.com.ng</div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
