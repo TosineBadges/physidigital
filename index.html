@@ -81,16 +81,89 @@
 .htp-box p:last-child {
   margin-bottom: 0;
 }
+/* Light Mode Overrides */
+body.light {
+  background: radial-gradient(circle at top, #f1f5f9, #cbd5e1);
+  color: #0f172a;
+}
+body.light .card,
+body.light .bar,
+body.light .msg,
+body.light .dbtn,
+body.light .pill {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+body.light h1 {
+  background: linear-gradient(90deg, #0f172a, #334155);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+body.light .sub,
+body.light .lbl,
+body.light .ft {
+  color: #475569;
+}
+body.light .cbtn,
+body.light .prow,
+body.light .rules-box,
+body.light .htp-btn,
+body.light .htp-box,
+body.light .mini-btn,
+body.light .ibtn {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+body.light .cbtn.on {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #0284c7;
+}
+body.light .prow input,
+body.light .rule {
+  color: #0f172a;
+}
+body.light .wrap {
+  background: #ffffff;
+  border-color: #94a3b8;
+}
+body.light .e {
+  background: #f8fafc;
+}
+body.light .o {
+  background: #e2e8f0;
+}
+body.light .cell {
+  color: #475569;
+  border-color: #cbd5e188;
+}
+body.light .g {
+  background: #fef08a;
+  color: #854d0e;
+}
+body.light .dbtn {
+  box-shadow: 0 3px 0 #94a3b8;
+}
+body.light .pill.act {
+  background: #e0f2fe;
+  border-color: #0284c7;
+}
   </style>
 </head>
 <body>
   <div class="app">
     <div id="v1" class="card">
       <div class="hero">
-        <span class="tag">🎲 PHYSIDIGITAL</span>
-        <h1>Snakes &amp; Ladders</h1>
-        <p class="sub">Real physical dice. Smart shared board.</p>
-      </div>
+    <span class="tag">🎲 PHYSIDIGITAL</span>
+    <button id="themeBtn" class="mini-btn" type="button">☀️ Light Mode</button>
+  </div>
+  <h1>Snakes &amp; Ladders</h1>
+  <p class="sub">Real physical dice. Smart shared board.</p>
+</div>
+
+      
 <button id="htpBtn" class="htp-btn" type="button">
   <span>📖 How to Play</span>
   <span id="htpArrow">▼</span>
@@ -440,6 +513,20 @@ function drawInputs() {
   var box = document.getElementById("htpBox");
   var isHidden = box.classList.toggle("hide");
   document.getElementById("htpArrow").textContent = isHidden ? "▼" : "▲";
+};
+var isLight = localStorage.getItem("pd_theme") === "light";
+function applyTheme() {
+  document.body.classList.toggle("light", isLight);
+  var btn = document.getElementById("themeBtn");
+  if (btn) btn.textContent = isLight ? "🌙 Dark Mode" : "☀️ Light Mode";
+}
+applyTheme();
+
+document.getElementById("themeBtn").onclick = function() {
+  isLight = !isLight;
+  localStorage.setItem("pd_theme", isLight ? "light" : "dark");
+  beep(580, "sine", 0.06);
+  applyTheme();
 };
   </script>
 </body>
