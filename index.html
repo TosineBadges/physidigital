@@ -108,3 +108,8 @@ document.getElementById("go").onclick=()=>{
   turn=0;over=0;hist=[];document.getElementById("v1").classList.add("hide");document.getElementById("v2").classList.remove("hide");
   board();document.getElementById("toks").innerHTML=P.map((p,i)=>`<div id="tk${i}" class="tok" style="background:${p.c}"></div>`).join("");
   P.forEach((_,i)=>moveTok(i));hud(`${P[0].n}, roll your physical die and tap 1–6!`);
+};
+document.getElementById("menu").onclick=()=>{document.getElementById("v2").classList.add("hide");document.getElementById("v1").classList.remove("hide");};
+</script>
+</body>
+</html>
