@@ -248,8 +248,8 @@ body.light .pill.act {
     try { saved = JSON.parse(getStore("pd_sl") || "null"); } catch (e) {}
 
     var cnt = saved && saved.cnt ? saved.cnt : 2;
-    var names = saved && saved.names ? saved.names : ["Player 1", "Player 2", "Player 3", "Player 4"];
-    var avs = saved && saved.avs ? saved.avs :;
+    var names = saved && saved.names ? saved.names : new Array("Player 1", "Player 2", "Player 3", "Player 4");
+    var avs = saved && saved.avs ? saved.avs : new Array(0, 1, 2, 3);
     var rules = saved && saved.rules ? saved.rules : { b6: 1, s6: 0, d2: 0, snd: 1 };
 
     var P = [], turn = 0, busy = false, over = false, hist = [];
@@ -283,18 +283,9 @@ body.light .pill.act {
     }
 
     function sfxStep(i) { beep(380 + i * 35, "sine", 0.08, 0); }
-    function sfxLadder() {
-      var notes =;
-      for (var i = 0; i < notes.length; i++) beep(notes[i], "triangle", 0.14, i * 0.07);
-    }
-    function sfxSnake() {
-      var notes =;
-      for (var i = 0; i < notes.length; i++) beep(notes[i], "sawtooth", 0.16, i * 0.08);
-    }
-    function sfxWin() {
-      var notes =;
-      for (var i = 0; i < notes.length; i++) beep(notes[i], "triangle", 0.25, i * 0.1);
-    }
+    function sfxLadder() { beep(440,"triangle",0.14,0); beep(554,"triangle",0.14,0.07); beep(659,"triangle",0.14,0.14); beep(880,"triangle",0.14,0.21); }
+    function sfxSnake() { beep(320,"sawtooth",0.16,0); beep(250,"sawtooth",0.16,0.08); beep(190,"sawtooth",0.16,0.16); beep(130,"sawtooth",0.16,0.24); }
+    function sfxWin() { beep(523,"triangle",0.25,0); beep(659,"triangle",0.25,0.1); beep(784,"triangle",0.25,0.2); beep(1046,"triangle",0.25,0.3); }
 
     function say(txt) {
       if (!rules.snd || !("speechSynthesis" in window)) return;
@@ -406,7 +397,7 @@ body.light .pill.act {
     }
     function buildPad() {
       var pad = document.getElementById("pad");
-      var nums = rules.d2 ? [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] :;
+      var nums = rules.d2 ? new Array(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12) : new Array(1, 2, 3, 4, 5, 6);
       pad.innerHTML = nums.map(function(n) {
         return '<button class="dbtn" data-d="' + n + '" type="button">' + n + '</button>';
       }).join("");
