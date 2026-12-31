@@ -202,6 +202,9 @@ body.light .pill.act {
         <label class="rule"><span>🔊 Sound Effects &amp; Voice</span><input type="checkbox" id="rsnd" checked /></label>
       </div>
       <button id="go" class="go" type="button">Start Game ▶</button>
+      <button id="installBtn" class="htp-btn" type="button" style="margin-top:10px;justify-content:center;gap:8px;">
+  <span>📲 Install Game App</span>
+</button>
       <div class="ft">physidigital</div>
     </div>
 
@@ -228,216 +231,267 @@ body.light .pill.act {
       <div class="ft">PhysiDigital • physidigital</div>
     </div>
   </div>
-  <script>
-    const C = ["#ef4444", "#3b82f6", "#22c55e", "#f59e0b"];
-    const AVS = ["🦁", "🚀", "👑", "🔥", "⚡", "🐼", "🎯", "💎"];
-    const L = { 3: 22, 8: 26, 20: 41, 28: 55, 36: 57, 50: 72, 62: 81, 71: 92 };
-    const S = { 98: 64, 95: 75, 88: 52, 79: 43, 67: 33, 54: 19, 46: 15, 29: 9 };
+    <script>
+    var C = ["#ef4444", "#3b82f6", "#22c55e", "#f59e0b"];
+    var AVS = ["🦁", "🚀", "👑", "🔥", "⚡", "🐼", "🎯", "💎"];
+    var L = { 3: 22, 8: 26, 20: 41, 28: 55, 36: 57, 50: 72, 62: 81, 71: 92 };
+    var S = { 98: 64, 95: 75, 88: 52, 79: 43, 67: 33, 54: 19, 46: 15, 29: 9 };
 
-    let saved = JSON.parse(localStorage.getItem("pd_sl") || "null");
-    let cnt = saved ? saved.cnt : 2;
-    let names = saved ? saved.names : ["Player 1", "Player 2", "Player 3", "Player 4"];
-    let avs = saved ? saved.avs : [0, 1, 2, 3];
-    let rules = saved ? saved.rules : { b6: 1, s6: 0, d2: 0, snd: 1 };
+    function getStore(k) {
+      try { return localStorage.getItem(k); } catch (e) { return null; }
+    }
+    function setStore(k, v) {
+      try { localStorage.setItem(k, v); } catch (e) {}
+    }
 
-    let P = [], turn = 0, busy = 0, over = 0, hist = [];
+    var saved = null;
+    try { saved = JSON.parse(getStore("pd_sl") || "null"); } catch (e) {}
+
+    var cnt = saved && saved.cnt ? saved.cnt : 2;
+    var names = saved && saved.names ? saved.names : ["Player 1", "Player 2", "Player 3", "Player 4"];
+    var avs = saved && saved.avs ? saved.avs :;
+    var rules = saved && saved.rules ? saved.rules : { b6: 1, s6: 0, d2: 0, snd: 1 };
+
+    var P = [], turn = 0, busy = false, over = false, hist = [];
 
     document.getElementById("r2d").checked = Boolean(rules.d2);
     document.getElementById("r6").checked = Boolean(rules.b6);
     document.getElementById("rs").checked = Boolean(rules.s6);
     document.getElementById("rsnd").checked = rules.snd !== 0;
 
-    let actx = null;
-    function beep(freq, type = "sine", dur = 0.12, delay = 0) {
+    var actx = null;
+    function beep(freq, type, dur, delay) {
       if (!rules.snd) return;
-      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === "suspended") actx.resume();
-      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + delay;
-      o.type = type;
-      o.frequency.setValueAtTime(freq, t);
-      g.gain.setValueAtTime(0.14, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      o.connect(g);
-      g.connect(actx.destination);
-      o.start(t);
-      o.stop(t + dur);
+      type = type || "sine";
+      dur = dur || 0.12;
+      delay = delay || 0;
+      try {
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!actx) actx = new AudioCtx();
+        if (actx.state === "suspended") actx.resume();
+        var o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + delay;
+        o.type = type;
+        o.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.14, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g);
+        g.connect(actx.destination);
+        o.start(t);
+        o.stop(t + dur);
+      } catch (e) {}
     }
 
-    function sfxStep(i) { beep(380 + i * 35, "sine", 0.08); }
-    function sfxLadder() { [440, 554, 659, 880].forEach((f, i) => beep(f, "triangle", 0.14, i * 0.07)); }
-    function sfxSnake() { [320, 250, 190, 130].forEach((f, i) => beep(f, "sawtooth", 0.16, i * 0.08)); }
-    function sfxWin() { [523, 659, 784, 1046].forEach((f, i) => beep(f, "triangle", 0.25, i * 0.1)); }
-function say(txt) {
-  if (!rules.snd || !("speechSynthesis" in window)) return;
-  setTimeout(function() {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(txt);
-    u.lang = "en-US";
-    u.rate = 1.02;
-    u.pitch = 1.0;
-    window.speechSynthesis.speak(u);
-  }, 150);
-}
-    const plist = document.getElementById("plist");
+    function sfxStep(i) { beep(380 + i * 35, "sine", 0.08, 0); }
+    function sfxLadder() {
+      var notes =;
+      for (var i = 0; i < notes.length; i++) beep(notes[i], "triangle", 0.14, i * 0.07);
+    }
+    function sfxSnake() {
+      var notes =;
+      for (var i = 0; i < notes.length; i++) beep(notes[i], "sawtooth", 0.16, i * 0.08);
+    }
+    function sfxWin() {
+      var notes =;
+      for (var i = 0; i < notes.length; i++) beep(notes[i], "triangle", 0.25, i * 0.1);
+    }
+
+    function say(txt) {
+      if (!rules.snd || !("speechSynthesis" in window)) return;
+      setTimeout(function() {
+        try {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(txt);
+          u.lang = "en-US";
+          u.rate = 1.02;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }, 150);
+    }
+    var plist = document.getElementById("plist");
 
     function saveInputs() {
-      for (let i = 0; i < cnt; i++) {
-        const el = document.getElementById("pn" + i);
+      for (var i = 0; i < cnt; i++) {
+        var el = document.getElementById("pn" + i);
         if (el) names[i] = el.value;
       }
-      localStorage.setItem("pd_sl", JSON.stringify({ cnt, names, avs, rules }));
+      setStore("pd_sl", JSON.stringify({ cnt: cnt, names: names, avs: avs, rules: rules }));
     }
 
-function drawInputs() {
-  document.querySelectorAll(".cbtn").forEach(function(b) {
-    b.classList.toggle("on", Number(b.dataset.n) === cnt);
-  });
-  plist.innerHTML = "";
-  for (let i = 0; i < cnt; i++) {
-    const row = document.createElement("div");
-    row.className = "prow";
-    row.innerHTML = '<div class="av" style="background:' + C[i] + '" data-i="' + i + '">' + AVS[avs[i] % AVS.length] + '</div><input id="pn' + i + '" value="' + (names[i] || "Player " + (i + 1)) + '" maxlength="14" />';
-    plist.appendChild(row);
-    
-    const inp = row.querySelector("input");
-    inp.oninput = function() {
-      names[i] = inp.value;
-      saveInputs();
-    };
-  }
-  plist.querySelectorAll(".av").forEach(function(a) {
-    a.onclick = function() {
-      saveInputs();
-      const i = Number(a.dataset.i);
-      avs[i] = (avs[i] + 1) % AVS.length;
-      beep(520, "sine", 0.06);
-      drawInputs();
-    };
-  });
-}
+    function drawInputs() {
+      var cbtns = document.querySelectorAll(".cbtn");
+      for (var b = 0; b < cbtns.length; b++) {
+        cbtns[b].classList.toggle("on", Number(cbtns[b].getAttribute("data-n")) === cnt);
+      }
+      plist.innerHTML = "";
+      for (var i = 0; i < cnt; i++) {
+        (function(idx) {
+          var row = document.createElement("div");
+          row.className = "prow";
+          row.innerHTML = '<div class="av" style="background:' + C[idx] + '">' + AVS[avs[idx] % AVS.length] + '</div><input id="pn' + idx + '" value="' + (names[idx] || "Player " + (idx + 1)) + '" maxlength="14" />';
+          plist.appendChild(row);
+
+          var inp = row.querySelector("input");
+          inp.oninput = function() {
+            names[idx] = inp.value;
+            saveInputs();
+          };
+          var avBtn = row.querySelector(".av");
+          avBtn.onclick = function() {
+            saveInputs();
+            avs[idx] = (avs[idx] + 1) % AVS.length;
+            beep(520, "sine", 0.06, 0);
+            drawInputs();
+          };
+        })(i);
+      }
+    }
     drawInputs();
 
-    document.querySelectorAll(".cbtn").forEach(b => {
-      b.onclick = () => { saveInputs(); cnt = Number(b.dataset.n); beep(460, "sine", 0.06); drawInputs(); };
-    });
+    var cbtnsAll = document.querySelectorAll(".cbtn");
+    for (var k = 0; k < cbtnsAll.length; k++) {
+      cbtnsAll[k].onclick = function() {
+        saveInputs();
+        cnt = Number(this.getAttribute("data-n"));
+        beep(460, "sine", 0.06, 0);
+        drawInputs();
+      };
+    }
 
-    document.getElementById("shuf").onclick = () => {
+    document.getElementById("shuf").onclick = function() {
       saveInputs();
-      for (let i = cnt - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [names[i], names[j]] = [names[j], names[i]];
-        [avs[i], avs[j]] = [avs[j], avs[i]];
+      for (var i = cnt - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmpN = names[i]; names[i] = names[j]; names[j] = tmpN;
+        var tmpA = avs[i]; avs[i] = avs[j]; avs[j] = tmpA;
       }
-      beep(600, "triangle", 0.09);
+      beep(600, "triangle", 0.09, 0);
       drawInputs();
     };
 
     function xy(n) {
       if (n <= 0) return { x: 4, y: 96 };
-      const z = n - 1, r = Math.floor(z / 10), c = z % 10;
+      var z = n - 1, r = Math.floor(z / 10), c = z % 10;
       return { x: (r % 2 ? 9 - c : c) * 10 + 5, y: (9 - r) * 10 + 5 };
     }
 
     function board() {
-      const g = document.getElementById("grid"), s = document.getElementById("svg");
+      var g = document.getElementById("grid"), s = document.getElementById("svg");
       g.innerHTML = "";
       s.innerHTML = "";
-      for (let r = 9; r >= 0; r--) {
-        for (let c = 0; c < 10; c++) {
-          const n = r * 10 + (r % 2 ? 9 - c : c) + 1;
-          g.innerHTML += `<div class="cell ${(r + c) % 2 ? "o" : "e"} ${n === 100 ? "g" : ""}">${n === 100 ? "100🏆" : n}</div>`;
+      for (var r = 9; r >= 0; r--) {
+        for (var c = 0; c < 10; c++) {
+          var n = r * 10 + (r % 2 ? 9 - c : c) + 1;
+          g.innerHTML += '<div class="cell ' + ((r + c) % 2 ? "o" : "e") + (n === 100 ? " g" : "") + '">' + (n === 100 ? "100🏆" : n) + '</div>';
         }
       }
-      Object.entries(L).forEach(([a, b]) => {
-        const p = xy(Number(a)), q = xy(Number(b)), dx = q.x - p.x, dy = q.y - p.y, l = Math.hypot(dx, dy), nx = (-dy / l) * 1.4, ny = (dx / l) * 1.4;
-        s.innerHTML += `<line x1="${p.x + nx}" y1="${p.y + ny}" x2="${q.x + nx}" y2="${q.y + ny}" stroke="#34d399" stroke-width=".9"/>`;
-        s.innerHTML += `<line x1="${p.x - nx}" y1="${p.y - ny}" x2="${q.x - nx}" y2="${q.y - ny}" stroke="#34d399" stroke-width=".9"/>`;
-        for (let i = 1; i < l / 4.5; i++) {
-          const t = i / (l / 4.5), rx = p.x + dx * t, ry = p.y + dy * t;
-          s.innerHTML += `<line x1="${rx + nx}" y1="${ry + ny}" x2="${rx - nx}" y2="${ry - ny}" stroke="#6ee7b7" stroke-width=".7"/>`;
+      for (var a in L) {
+        if (L.hasOwnProperty(a)) {
+          var p = xy(Number(a)), q = xy(L[a]), dx = q.x - p.x, dy = q.y - p.y, l = Math.hypot(dx, dy), nx = (-dy / l) * 1.4, ny = (dx / l) * 1.4;
+          s.innerHTML += '<line x1="' + (p.x + nx) + '" y1="' + (p.y + ny) + '" x2="' + (q.x + nx) + '" y2="' + (q.y + ny) + '" stroke="#34d399" stroke-width=".9"/>';
+          s.innerHTML += '<line x1="' + (p.x - nx) + '" y1="' + (p.y - ny) + '" x2="' + (q.x - nx) + '" y2="' + (q.y - ny) + '" stroke="#34d399" stroke-width=".9"/>';
+          for (var i = 1; i < l / 4.5; i++) {
+            var t = i / (l / 4.5), rx = p.x + dx * t, ry = p.y + dy * t;
+            s.innerHTML += '<line x1="' + (rx + nx) + '" y1="' + (ry + ny) + '" x2="' + (rx - nx) + '" y2="' + (ry - ny) + '" stroke="#6ee7b7" stroke-width=".7"/>';
+          }
         }
-      });
-      Object.entries(S).forEach(([a, b]) => {
-        const p = xy(Number(a)), q = xy(Number(b)), mx = (p.x + q.x) / 2 + (p.y - q.y) * 0.18, my = (p.y + q.y) / 2 + (q.x - p.x) * 0.18;
-        s.innerHTML += `<path d="M${p.x} ${p.y} Q${mx} ${my} ${q.x} ${q.y}" fill="none" stroke="#f43f5e" stroke-width="1.6"/>`;
-        s.innerHTML += `<circle cx="${p.x}" cy="${p.y}" r="1.8" fill="#fb7185"/>`;
-      });
+      }
+      for (var head in S) {
+        if (S.hasOwnProperty(head)) {
+          var p2 = xy(Number(head)), q2 = xy(S[head]), mx = (p2.x + q2.x) / 2 + (p2.y - q2.y) * 0.18, my = (p2.y + q2.y) / 2 + (q2.x - p2.x) * 0.18;
+          s.innerHTML += '<path d="M' + p2.x + ' ' + p2.y + ' Q' + mx + ' ' + my + ' ' + q2.x + ' ' + q2.y + '" fill="none" stroke="#f43f5e" stroke-width="1.6"/>';
+          s.innerHTML += '<circle cx="' + p2.x + '" cy="' + p2.y + '" r="1.8" fill="#fb7185"/>';
+        }
+      }
     }
-
     function buildPad() {
-      const pad = document.getElementById("pad");
-      const nums = rules.d2 ? [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : [1, 2, 3, 4, 5, 6];
-      pad.innerHTML = nums.map(n => `<button class="dbtn" data-d="${n}" type="button">${n}</button>`).join("");
-      pad.querySelectorAll(".dbtn").forEach(b => b.onclick = () => roll(Number(b.dataset.d)));
+      var pad = document.getElementById("pad");
+      var nums = rules.d2 ? [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] :;
+      pad.innerHTML = nums.map(function(n) {
+        return '<button class="dbtn" data-d="' + n + '" type="button">' + n + '</button>';
+      }).join("");
+      var btns = pad.querySelectorAll(".dbtn");
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].onclick = function() {
+          roll(Number(this.getAttribute("data-d")));
+        };
+      }
     }
 
-    const off = [{ x: -1.6, y: -1.6 }, { x: 1.6, y: -1.6 }, { x: -1.6, y: 1.6 }, { x: 1.6, y: 1.6 }];
+    var off = [{ x: -1.6, y: -1.6 }, { x: 1.6, y: -1.6 }, { x: -1.6, y: 1.6 }, { x: 1.6, y: 1.6 }];
     function moveTok(i) {
-      const t = document.getElementById("tk" + i), p = xy(P[i].pos);
-      t.style.left = p.x + off[i].x + "%";
-      t.style.top = p.y + off[i].y + "%";
+      var t = document.getElementById("tk" + i), p = xy(P[i].pos);
+      if (t) {
+        t.style.left = (p.x + off[i].x) + "%";
+        t.style.top = (p.y + off[i].y) + "%";
+      }
     }
 
     function hud(m) {
-      const a = P[turn];
+      var a = P[turn];
       document.getElementById("tav").textContent = a.av;
-      document.getElementById("tname").textContent = over ? `🏆 ${a.n} Wins!` : `${a.n}'s Turn`;
+      document.getElementById("tname").textContent = over ? ("🏆 " + a.n + " Wins!") : (a.n + "'s Turn");
       document.getElementById("mute").textContent = rules.snd ? "🔊" : "🔇";
       if (m) document.getElementById("msg").textContent = m;
       document.getElementById("undo").disabled = !hist.length || busy;
-      document.querySelectorAll(".dbtn").forEach(b => b.disabled = Boolean(busy || over));
-      document.getElementById("sb").innerHTML = P.map((p, i) => `<div class="pill ${i === turn && !over ? "act" : ""}"><span>${p.av} ${p.n}</span><b style="color:#38bdf8">${p.pos || "Start"}</b></div>`).join("");
+      var btns = document.querySelectorAll(".dbtn");
+      for (var b = 0; b < btns.length; b++) btns[b].disabled = Boolean(busy || over);
+      document.getElementById("sb").innerHTML = P.map(function(p, i) {
+        return '<div class="pill ' + (i === turn && !over ? "act" : "") + '"><span>' + p.av + ' ' + p.n + '</span><b style="color:#38bdf8">' + (p.pos || "Start") + '</b></div>';
+      }).join("");
     }
 
-    const wait = ms => new Promise(r => setTimeout(r, ms));
+    function wait(ms) {
+      return new Promise(function(r) { setTimeout(r, ms); });
+    }
 
     async function roll(d) {
       if (busy || over) return;
-      busy = 1;
-      hist.push({ pos: P.map(p => p.pos), turn });
-      const p = P[turn], bonusNum = rules.d2 ? 12 : 6;
-      hud(`${p.n} entered ${d}...`);
+      busy = true;
+      hist.push({ pos: P.map(function(p) { return p.pos; }), turn: turn });
+      var p = P[turn], bonusNum = rules.d2 ? 12 : 6;
+      hud(p.n + " entered " + d + "...");
 
       if (rules.s6 && p.pos === 0 && d !== 6 && d !== 12) {
-        beep(200, "triangle", 0.15);
+        beep(200, "triangle", 0.15, 0);
         await wait(450);
         turn = (turn + 1) % P.length;
-        busy = 0;
-        say(`${p.n} needs a 6. ${P[turn].n}'s turn`);
-        return hud(`${p.n} needs a 6 to enter! ${P[turn].n}'s turn.`);
+        busy = false;
+        say(p.n + " needs a 6. " + P[turn].n + "'s turn");
+        return hud(p.n + " needs a 6 to enter! " + P[turn].n + "'s turn.");
       }
 
       if (p.pos + d > 100) {
-        beep(200, "triangle", 0.15);
+        beep(200, "triangle", 0.15, 0);
         await wait(450);
         if (!(rules.b6 && d === bonusNum)) turn = (turn + 1) % P.length;
-        busy = 0;
-        return hud(`${p.n} overshot 100! ${P[turn].n}'s turn.`);
+        busy = false;
+        return hud(p.n + " overshot 100! " + P[turn].n + "'s turn.");
       }
 
-      const st = p.pos === 0 && rules.s6 ? 1 : d;
-      for (let s = 0; s < st; s++) {
+      var st = p.pos === 0 && rules.s6 ? 1 : d;
+      for (var s = 0; s < st; s++) {
         p.pos++;
         moveTok(turn);
         sfxStep(s);
         await wait(200);
       }
 
-      let ex = "";
+      var ex = "";
       if (L[p.pos]) {
-        ex = `🪜 ${p.n} climbed ${p.pos} → ${L[p.pos]}!`;
+        ex = "🪜 " + p.n + " climbed " + p.pos + " → " + L[p.pos] + "!";
         hud(ex);
         sfxLadder();
-        say(`${p.n} climbed a ladder!`);
+        say(p.n + " climbed a ladder!");
         await wait(350);
         p.pos = L[p.pos];
         moveTok(turn);
         await wait(250);
       } else if (S[p.pos]) {
-        ex = `🐍 ${p.n} slid ${p.pos} → ${S[p.pos]}!`;
+        ex = "🐍 " + p.n + " slid " + p.pos + " → " + S[p.pos] + "!";
         hud(ex);
         sfxSnake();
-        say(`Oh no! ${p.n} hit a snake!`);
+        say("Oh no! " + p.n + " hit a snake!");
         if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
         await wait(350);
         p.pos = S[p.pos];
@@ -446,37 +500,44 @@ function drawInputs() {
       }
 
       if (p.pos === 100) {
-        over = 1;
-        busy = 0;
+        over = true;
+        busy = false;
         sfxWin();
-        say(`${p.n} wins the game!`);
+        say(p.n + " wins the game!");
         if (navigator.vibrate) navigator.vibrate([150, 80, 150, 80, 300]);
-        return hud(`🎉 ${p.n} wins the game!`);
+        return hud("🎉 " + p.n + " wins the game!");
       }
 
       if (rules.b6 && d === bonusNum) {
-        busy = 0;
-        say(`Bonus roll for ${p.n}`);
-        return hud(`${ex} Bonus roll for ${p.n}!`);
+        busy = false;
+        say("Bonus roll for " + p.n);
+        return hud(ex + " Bonus roll for " + p.n + "!");
       }
 
       turn = (turn + 1) % P.length;
-      busy = 0;
-      if (!ex) say(`${P[turn].n}'s turn`);
-      hud(`${ex} ${P[turn].n}, roll your physical dice!`);
+      busy = false;
+      if (!ex) say(P[turn].n + "'s turn");
+      hud(ex + " " + P[turn].n + ", roll your physical dice!");
     }
-
-    document.getElementById("mute").onclick = () => { rules.snd = rules.snd ? 0 : 1; saveInputs(); hud(); };
-    document.getElementById("undo").onclick = () => {
-      if (!hist.length || busy) return;
-      const h = hist.pop();
-      h.pos.forEach((v, i) => { P[i].pos = v; moveTok(i); });
-      turn = h.turn;
-      over = 0;
-      hud(`Undone. ${P[turn].n}'s turn.`);
+    document.getElementById("mute").onclick = function() {
+      rules.snd = rules.snd ? 0 : 1;
+      saveInputs();
+      hud();
     };
 
-    document.getElementById("go").onclick = () => {
+    document.getElementById("undo").onclick = function() {
+      if (!hist.length || busy) return;
+      var h = hist.pop();
+      for (var i = 0; i < h.pos.length; i++) {
+        P[i].pos = h.pos[i];
+        moveTok(i);
+      }
+      turn = h.turn;
+      over = false;
+      hud("Undone. " + P[turn].n + "'s turn.");
+    };
+
+    document.getElementById("go").onclick = function() {
       saveInputs();
       rules = {
         d2: document.getElementById("r2d").checked ? 1 : 0,
@@ -485,75 +546,92 @@ function drawInputs() {
         snd: document.getElementById("rsnd").checked ? 1 : 0
       };
       saveInputs();
-      P = Array.from({ length: cnt }, function(_, i) {
-        return {
-          n: (names[i] || "").trim() || "Player " + (i + 1),
+      P = [];
+      for (var i = 0; i < cnt; i++) {
+        P.push({
+          n: (names[i] || "").trim() || ("Player " + (i + 1)),
           c: C[i],
           av: AVS[avs[i] % AVS.length],
           pos: 0
-        };
-      });
+        });
+      }
       turn = 0;
-      over = 0;
+      over = false;
       hist = [];
 
-   // Hide home screen and show game board cleanly
-  var homeView = document.getElementById("v1");
-  var gameView = document.getElementById("v2");
-  homeView.classList.add("hide");
-  homeView.style.display = "none";
-  gameView.classList.remove("hide");
-  gameView.style.display = "block";
+      var homeView = document.getElementById("v1");
+      var gameView = document.getElementById("v2");
+      homeView.classList.add("hide");
+      homeView.style.display = "none";
+      gameView.classList.remove("hide");
+      gameView.style.display = "block";
 
-  board();
-  buildPad();
-  document.getElementById("toks").innerHTML = P.map(function(p, i) {
-    return '<div id="tk' + i + '" class="tok" style="background:' + p.c + '">' + p.av + '</div>';
-  }).join("");
-  P.forEach(function(_, i) {
-    moveTok(i);
-  });
-  beep(520, "triangle", 0.15);
-  say("Game started. " + P[0].n + ", roll your dice");
-  hud(P[0].n + ", roll your physical " + (rules.d2 ? "dice and tap 2–12" : "die and tap 1–6") + "!");
-};
+      board();
+      buildPad();
+      document.getElementById("toks").innerHTML = P.map(function(p, idx) {
+        return '<div id="tk' + idx + '" class="tok" style="background:' + p.c + '">' + p.av + '</div>';
+      }).join("");
+      for (var m = 0; m < P.length; m++) moveTok(m);
+      beep(520, "triangle", 0.15, 0);
+      say("Game started. " + P[0].n + ", roll your dice");
+      hud(P[0].n + ", roll your physical " + (rules.d2 ? "dice and tap 2–12" : "die and tap 1–6") + "!");
+    };
 
-document.getElementById("menu").onclick = function() {
-  var homeView = document.getElementById("v1");
-  var gameView = document.getElementById("v2");
-  gameView.classList.add("hide");
-  gameView.style.display = "none";
-  homeView.classList.remove("hide");
-  homeView.style.display = "block";
-};
+    document.getElementById("menu").onclick = function() {
+      var homeView = document.getElementById("v1");
+      var gameView = document.getElementById("v2");
+      gameView.classList.add("hide");
+      gameView.style.display = "none";
+      homeView.classList.remove("hide");
+      homeView.style.display = "block";
+    };
 
-document.getElementById("htpBtn").onclick = function() {
-  var box = document.getElementById("htpBox");
-  var isHidden = box.classList.toggle("hide");
-  document.getElementById("htpArrow").textContent = isHidden ? "▼" : "▲";
-};
+    document.getElementById("htpBtn").onclick = function() {
+      var box = document.getElementById("htpBox");
+      var isHidden = box.classList.toggle("hide");
+      document.getElementById("htpArrow").textContent = isHidden ? "▼" : "▲";
+    };
 
-var isLight = localStorage.getItem("pd_theme") === "light";
-function applyTheme() {
-  document.body.classList.toggle("light", isLight);
-  var btn = document.getElementById("themeBtn");
-  if (btn) btn.textContent = isLight ? "🌙 Dark Mode" : "☀️ Light Mode";
-}
-applyTheme();
-
-document.getElementById("themeBtn").onclick = function() {
-  isLight = !isLight;
-  localStorage.setItem("pd_theme", isLight ? "light" : "dark");
-  beep(580, "sine", 0.06);
-  applyTheme();
-};
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.getRegistrations().then(function(regs) {
-    for (var i = 0; i < regs.length; i++) {
-      regs[i].unregister();
+    var isLight = getStore("pd_theme") === "light";
+    function applyTheme() {
+      document.body.classList.toggle("light", isLight);
+      var btn = document.getElementById("themeBtn");
+      if (btn) btn.textContent = isLight ? "🌙 Dark Mode" : "☀️ Light Mode";
     }
-  });
-}
+    applyTheme();
+
+    document.getElementById("themeBtn").onclick = function() {
+      isLight = !isLight;
+      setStore("pd_theme", isLight ? "light" : "dark");
+      beep(580, "sine", 0.06, 0);
+      applyTheme();
+    };
+
+    var deferredPrompt = null;
+    var installBtn = document.getElementById("installBtn");
+
+    window.addEventListener("beforeinstallprompt", function(e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.style.display = "flex";
+    });
+
+    if (installBtn) {
+      installBtn.onclick = function() {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(function() {
+            deferredPrompt = null;
+          });
+        } else {
+          alert("To install PhysiDigital:\n\n• iPhone/iPad (Safari): Tap the Share icon (□↑) at the bottom, then tap 'Add to Home Screen'.\n• Android (Chrome): Tap the 3 dots (⋮) at the top right, then tap 'Add to Home screen' or 'Install app'.\n• PC/Mac (Chrome/Edge): Click the Install icon on the right side of the address bar.");
+        }
+      };
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(function() {});
+    }
   </script>
 </body>
 </html>
