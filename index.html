@@ -155,10 +155,119 @@ body.light .pill.act {
   background: #e0f2fe;
   border-color: #0284c7;
 }
+/* PhysiDigital Game Hub (#v0) */
+.hub-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 14px 0;
+}
+.game-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+  border: 1px solid #38bdf866;
+  border-radius: 16px;
+  padding: 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+  box-shadow: 0 8px 20px #00000044;
+  width: 100%;
+  color: inherit;
+}
+.game-card:active {
+  transform: scale(0.98);
+}
+.game-card-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #38bdf822, #818cf822);
+  border: 1px solid #38bdf855;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  flex-shrink: 0;
+}
+.game-card-info h2 {
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 3px;
+}
+.game-card-info p {
+  font-size: 12px;
+  color: #94a3b8;
+  line-height: 1.35;
+}
+.game-badge {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #34d399;
+  background: #34d3991a;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+.game-card.soon {
+  opacity: 0.55;
+  border-color: #334155;
+  cursor: default;
+}
+body.light .game-card {
+  background: #f8fafc;
+  border-color: #0284c766;
+}
+body.light .game-card-info p {
+  color: #475569;
+}
   </style>
 </head>
 <body>
   <div class="app">
+    <!-- GAME HUB (#v0) -->
+    <div id="v0" class="card">
+      <div class="hero">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span class="tag">🎲 PHYSIDIGITAL</span>
+          <button id="backHubBtn" class="mini-btn" type="button">← All Games</button>
+          <button id="themeBtn" class="mini-btn" type="button">☀️ Light Mode</button>
+        </div>
+        <h1>Game Arcade</h1>
+        <p class="sub">Physical dice &amp; cards. Smart digital boards.</p>
+      </div>
+
+      <div class="hub-grid">
+        <button id="openSnakesBtn" class="game-card" type="button">
+          <div class="game-card-icon">🐍</div>
+          <div class="game-card-info">
+            <h2>Snakes &amp; Ladders</h2>
+            <p>2–4 players • Roll real physical dice and race to square 100.</p>
+            <span class="game-badge">▶ Tap to Play</span>
+          </div>
+        </button>
+
+        <div class="game-card soon">
+          <div class="game-card-icon">🎲</div>
+          <div class="game-card-info">
+            <h2>Next PhysiDigital Game</h2>
+            <p>More physical-meets-digital party games coming soon.</p>
+            <span class="game-badge" style="color:#94a3b8;background:#33415555;">Coming Soon</span>
+          </div>
+        </div>
+      </div>
+
+      <button id="installBtn" class="htp-btn" type="button" style="margin-top:6px;justify-content:center;gap:8px;">
+        <span>📲 Install Game App</span>
+      </button>
+      <div class="ft">physidigital.onrender.com.</div>
+    </div>
+
     <div id="v1" class="card">
       <div class="hero">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
@@ -623,6 +732,75 @@ body.light .pill.act {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js").catch(function() {});
     }
+      (function() {
+      var hubView = document.getElementById("v0");
+      var setupView = document.getElementById("v1");
+      var splash = document.getElementById("splash");
+      var skipBtn = document.getElementById("skipSplash");
+      var openBtn = document.getElementById("openSnakesBtn");
+      var backHubBtn = document.getElementById("backHubBtn");
+      var timer = null;
+
+      function showSnakesSetup() {
+        if (splash) {
+          splash.classList.add("fade-out");
+          setTimeout(function() {
+            splash.classList.add("hide");
+            splash.style.display = "none";
+          }, 600);
+        }
+        if (hubView) {
+          hubView.classList.add("hide");
+          hubView.style.display = "none";
+        }
+        if (setupView) {
+          setupView.classList.remove("hide");
+          setupView.style.display = "block";
+        }
+      }
+
+      if (openBtn) {
+        openBtn.onclick = function() {
+          beep(520, "triangle", 0.12, 0);
+          if (hubView) {
+            hubView.classList.add("hide");
+            hubView.style.display = "none";
+          }
+          if (splash) {
+            splash.classList.remove("hide", "fade-out");
+            splash.style.display = "flex";
+            // Restart progress bar animation cleanly
+            var bar = splash.querySelector(".sp-bar-fill");
+            if (bar) {
+              bar.style.animation = "none";
+              bar.offsetHeight;
+              bar.style.animation = "spLoad 4.5s linear forwards";
+            }
+            clearTimeout(timer);
+            timer = setTimeout(showSnakesSetup, 5000);
+          } else {
+            showSnakesSetup();
+          }
+        };
+      }
+
+      if (skipBtn) {
+        skipBtn.onclick = function() {
+          clearTimeout(timer);
+          beep(520, "sine", 0.08, 0);
+          showSnakesSetup();
+        };
+      }
+
+      if (backHubBtn) {
+        backHubBtn.onclick = function() {
+          setupView.classList.add("hide");
+          setupView.style.display = "none";
+          hubView.classList.remove("hide");
+          hubView.style.display = "block";
+        };
+      }
+    })();
   </script>
 </body>
 </html>
