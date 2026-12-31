@@ -1,12 +1,17 @@
-const CACHE_NAME = "physidigital-v3";
-const ASSETS = ["/", "/index.html", "/manifest.json", "/icon.png"];
+const CACHE_NAME = "physidigital-v4";
+const ASSETS = ["/", "/index.html", "/manifest.json", "/icon.png", "/icon.svg"];
 
 self.addEventListener("install", function(e) {
+  self.skipWaiting();
   e.waitUntil(
     caches.open(CACHE_NAME).then(function(cache) {
-      return cache.addAll(ASSETS);
+      return cache.addAll(ASSETS).catch(function() {});
     })
   );
+});
+
+self.addEventListener("activate", function(e) {
+  e.waitUntil(clients.claim());
 });
 
 self.addEventListener("fetch", function(e) {
