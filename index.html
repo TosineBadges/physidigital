@@ -495,6 +495,27 @@ function drawInputs() {
       turn = 0;
       over = 0;
       hist = [];
+
+ // Hide home screen and show game board cleanly
+  var homeView = document.getElementById("v1");
+  var gameView = document.getElementById("v2");
+  homeView.classList.add("hide");
+  homeView.style.display = "none";
+  gameView.classList.remove("hide");
+  gameView.style.display = "block";
+
+  board();
+  buildPad();
+  document.getElementById("toks").innerHTML = P.map(function(p, i) {
+    return '<div id="tk' + i + '" class="tok" style="background:' + p.c + '">' + p.av + '</div>';
+  }).join("");
+  P.forEach(function(_, i) {
+    moveTok(i);
+  });
+  beep(520, "triangle", 0.15);
+  say("Game started. " + P[0].n + ", roll your dice");
+  hud(P[0].n + ", roll your physical " + (rules.d2 ? "dice and tap 2–12" : "die and tap 1–6") + "!");
+};
       document.getElementById("v1").classList.add("hide");
       document.getElementById("v2").classList.remove("hide");
       board();
@@ -510,10 +531,14 @@ function drawInputs() {
       hud(P[0].n + ", roll your physical " + (rules.d2 ? "dice and tap 2–12" : "die and tap 1–6") + "!");
     };
 
-    document.getElementById("menu").onclick = function() {
-      document.getElementById("v2").classList.add("hide");
-      document.getElementById("v1").classList.remove("hide");
-    };
+document.getElementById("menu").onclick = function() {
+  var homeView = document.getElementById("v1");
+  var gameView = document.getElementById("v2");
+  gameView.classList.add("hide");
+  gameView.style.display = "none";
+  homeView.classList.remove("hide");
+  homeView.style.display = "block";
+};
   document.getElementById("htpBtn").onclick = function() {
   var box = document.getElementById("htpBox");
   var isHidden = box.classList.toggle("hide");
