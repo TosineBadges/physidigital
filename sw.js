@@ -1,5 +1,5 @@
-const CACHE_NAME = "physidigital-v10";
-const ASSETS = ["/", "/index.html", "/manifest.json", "/icon.png", "/icon.svg"];
+const CACHE_NAME = "physidigital-v11";
+const ASSETS = ["/", "/index.html", "/ludo.html", "/manifest.json", "/icon.png", "/icon.svg"];
 
 self.addEventListener("install", function(e) {
   self.skipWaiting();
