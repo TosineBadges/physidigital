@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <title>PhysiDigital | Ludo</title>
+  <title>PhysiDigital | Nigerian Ludo</title>
   <link rel="icon" type="image/png" href="/icon.png?v=2" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -19,7 +19,7 @@
     .lbl { font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
     .mini-btn { background: #0f172a; border: 1px solid #334155; color: #38bdf8; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 6px; cursor: pointer; text-decoration: none; }
     .cnt { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .cbtn { padding: 11px; border-radius: 11px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .cbtn { padding: 11px; border-radius: 11px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-weight: 700; font-size: 12.5px; cursor: pointer; }
     .cbtn.on { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
     .plist { display: flex; flex-direction: column; gap: 8px; }
     .prow { display: flex; align-items: center; gap: 8px; background: #0f172a; padding: 8px 12px; border-radius: 11px; border: 1px solid #334155; }
@@ -30,7 +30,6 @@
     .rule { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #e2e8f0; cursor: pointer; }
     .rule input { width: 18px; height: 18px; accent-color: #38bdf8; }
     .go { width: 100%; padding: 14px; margin-top: 16px; border: none; border-radius: 12px; background: linear-gradient(135deg, #38bdf8, #818cf8); color: #0f172a; font-size: 16px; font-weight: 800; cursor: pointer; }
-    .hide { display: none !important; }
     .bar { display: flex; justify-content: space-between; align-items: center; background: #1e293b; border: 1px solid #334155; padding: 8px 12px; border-radius: 12px; }
     .ibtn { background: #0f172a; border: 1px solid #334155; color: #fff; padding: 6px 9px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #ffffff; border-radius: 16px; overflow: hidden; border: 4px solid #334155; box-shadow: 0 14px 35px #00000088; margin: 8px 0; }
@@ -40,7 +39,10 @@
     .ltok.movable { cursor: pointer; z-index: 12; animation: pulseTok 0.7s infinite alternate; }
     @keyframes pulseTok { 0% { transform: translate(-50%, -50%) scale(1.05); box-shadow: 0 0 0 2px #fff, 0 0 10px #0ea5e9; } 100% { transform: translate(-50%, -50%) scale(1.35); box-shadow: 0 0 0 3px #fde047, 0 0 16px #f59e0b; } }
     .msg { text-align: center; font-size: 13px; background: #1e293b; border: 1px solid #334155; padding: 8px; border-radius: 10px; font-weight: 600; }
-    .pad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin: 8px 0; }
+    .dice-chips { display: flex; justify-content: center; gap: 8px; margin: 6px 0 2px; min-height: 28px; }
+    .dchip { padding: 4px 12px; border-radius: 8px; background: #0f172a; border: 1px solid #38bdf8; color: #38bdf8; font-weight: 800; font-size: 13px; }
+    .dchip.active-die { background: #38bdf8; color: #0f172a; }
+    .pad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin: 6px 0 8px; }
     .dbtn { aspect-ratio: 1 / 1.05; border-radius: 11px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 18px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 #090d16; }
     .dbtn:disabled { opacity: 0.4; cursor: not-allowed; }
     .sb { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; }
@@ -57,26 +59,6 @@
     body.light .cbtn, body.light .prow, body.light .rules-box, body.light .htp-btn, body.light .mini-btn, body.light .ibtn, body.light .htp-step { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
     body.light .cbtn.on { background: #0284c7; color: #fff; }
     body.light .prow input, body.light .rule { color: #0f172a; }
-  .dice-chips {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin: 6px 0 2px;
-  min-height: 28px;
-}
-.dchip {
-  padding: 4px 12px;
-  border-radius: 8px;
-  background: #0f172a;
-  border: 1px solid #38bdf8;
-  color: #38bdf8;
-  font-weight: 800;
-  font-size: 13px;
-}
-.dchip.active-die {
-  background: #38bdf8;
-  color: #0f172a;
-}
   </style>
 </head>
 <body>
@@ -85,11 +67,11 @@
     <div id="v1" class="card">
       <div class="hero">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-          <span class="tag">🎲 PHYSIDIGITAL</span>
+          <span class="tag">🇳🇬 NIGERIAN LUDO</span>
           <button id="themeBtn" class="mini-btn" type="button">☀️ Light Mode</button>
         </div>
         <h1>Ludo Arena</h1>
-        <p class="sub">Real physical dice. Smart shared board.</p>
+        <p class="sub">2 Physical Dice • Nigerian Rules</p>
       </div>
 
       <div style="display:flex;gap:8px;margin-bottom:12px;">
@@ -97,7 +79,7 @@
         <button id="htpBtn" class="htp-btn" type="button" style="flex:1.4;">📖 How to Play</button>
       </div>
 
-      <div class="lbl-row"><span class="lbl">Players (2 Houses Each in 2P)</span></div>
+      <div class="lbl-row"><span class="lbl">Players</span></div>
       <div class="cnt">
         <button class="cbtn on" data-n="2" type="button">2 Players (2 Houses Each)</button>
         <button class="cbtn" data-n="4" type="button">4 Players (1 House Each)</button>
@@ -106,15 +88,13 @@
       <div class="lbl-row"><span class="lbl">Player Names</span></div>
       <div id="plist" class="plist"></div>
 
-      <div class="lbl-row"><span class="lbl">House Rules</span></div>
+      <div class="lbl-row"><span class="lbl">Audio</span></div>
       <div class="rules-box">
-        <label class="rule"><span>🎲 2 Physical Dice (Nigerian Style)</span><input type="checkbox" id="r2d" checked /></label>
-        <label class="rule"><span>⚡ Bonus roll on 6 &amp; captures</span><input type="checkbox" id="r6" checked /></label>
         <label class="rule"><span>🔊 Sound Effects &amp; Voice</span><input type="checkbox" id="rsnd" checked /></label>
       </div>
 
-      <button id="go" class="go" type="button">Start Ludo ▶</button>
-      <div class="ft">PhysiDigital • physidigital.onrender.com</div>
+      <button id="go" class="go" type="button">Start Nigerian Ludo ▶</button>
+      <div class="ft">PhysiDigital • physidigital.com.ng</div>
     </div>
 
     <!-- LUDO BOARD (#v2) -->
@@ -135,7 +115,7 @@
         <div id="toks" class="toks"></div>
       </div>
 
-      <div id="msg" class="msg">Roll your physical die and tap 1–6</div>
+      <div id="msg" class="msg">Roll your 2 physical dice and tap Die 1!</div>
       <div id="diceChips" class="dice-chips"></div>
       <div class="pad">
         <button class="dbtn" data-d="1" type="button">1</button>
@@ -155,13 +135,13 @@
   <div id="htpModal" style="display:none;">
     <div class="htp-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h3 style="color:#38bdf8;font-size:17px;">📖 How to Play Ludo</h3>
+        <h3 style="color:#38bdf8;font-size:17px;">📖 Nigerian Ludo Rules</h3>
         <button id="closeHtpTop" class="mini-btn" type="button">✕ Close</button>
       </div>
-      <div class="htp-step"><div class="htp-num">1</div><div><b style="display:block;margin-bottom:2px;">Roll Physical Dice &amp; Tap 1–6</b>Toss your real die on the table and tap the matching number on the phone.</div></div>
-      <div class="htp-step"><div class="htp-num">2</div><div><b style="display:block;margin-bottom:2px;">2-Player Double-House Mode</b>In a 2-player match, each player controls <strong>2 opposite houses (8 tokens)</strong>! Tap any glowing token from either of your houses to move.</div></div>
-      <div class="htp-step"><div class="htp-num">3</div><div><b style="display:block;margin-bottom:2px;">Capture &amp; Safe Stars (★)</b>Land on an opponent to send them back to base. Star tiles protect tokens from capture.</div></div>
-      <div class="htp-step"><div class="htp-num">4</div><div><b style="display:block;margin-bottom:2px;">Race Your Tokens Home</b>Bring all of your tokens into the center triangles first to win!</div></div>
+      <div class="htp-step"><div class="htp-num">1</div><div><b style="display:block;margin-bottom:2px;">Roll 2 Physical Dice</b>Toss both physical dice on your turn and tap Die 1 then Die 2 on the screen.</div></div>
+      <div class="htp-step"><div class="htp-num">2</div><div><b style="display:block;margin-bottom:2px;">6 Brings Out &amp; Double-6 Bonus</b>You need a <strong>6</strong> to bring a token out of your yard. Rolling <strong>6 + 6</strong> gives you a bonus roll!</div></div>
+      <div class="htp-step"><div class="htp-num">3</div><div><b style="display:block;margin-bottom:2px;">Capture = Instant Win for That Token!</b>Land on a rival token to knock it back to its yard—your capturing token <strong>wins immediately</strong> and leaves the board, and play passes to your opponent!</div></div>
+      <div class="htp-step"><div class="htp-num">4</div><div><b style="display:block;margin-bottom:2px;">2 Houses Each in 2-Player Mode</b>In 2P mode, each player commands <strong>2 opposite houses (8 tokens)</strong>. Score all your tokens first to win!</div></div>
       <button id="closeHtpBtn" class="go" type="button" style="margin-top:8px;">Got It, Let's Play! ▶</button>
     </div>
   </div>
@@ -191,7 +171,6 @@
       new Array(new Array(13,7), new Array(12,7), new Array(11,7), new Array(10,7), new Array(9,7), new Array(8,7))
     );
 
-    // Exact center coordinates of the 4 circular pockets inside each yard
     var YARDS = new Array(
       new Array(new Array(1.6,1.6), new Array(1.6,3.4), new Array(3.4,1.6), new Array(3.4,3.4)),
       new Array(new Array(1.6,10.6), new Array(1.6,12.4), new Array(3.4,10.6), new Array(3.4,12.4)),
@@ -206,15 +185,14 @@
     function setStore(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
     var saved = null;
-    try { saved = JSON.parse(getStore("pd_ludo") || "null"); } catch (e) {}
+    try { saved = JSON.parse(getStore("pd_ludo_ng") || "null"); } catch (e) {}
     var cnt = saved && (saved.cnt === 2 || saved.cnt === 4) ? saved.cnt : 2;
     var names = saved && saved.names ? saved.names : new Array("Player 1", "Player 2", "Player 3", "Player 4");
-     var rules = saved && saved.rules ? saved.rules : { b6: 1, snd: 1, d2: 1 };
-    if (document.getElementById("r2d")) document.getElementById("r2d").checked = rules.d2 !== 0;
-    var P = new Array(), turn = 0, busy = false, over = false, pendingRoll = 0, movableTokens = new Array();
-    var diceQueue = new Array(), gotDoubleSix = false, bonusEarned = false;
+    var rules = saved && saved.rules ? saved.rules : { snd: 1 };
 
-    document.getElementById("r6").checked = Boolean(rules.b6);
+    var P = new Array(), turn = 0, busy = false, over = false, pendingRoll = 0, movableTokens = new Array();
+    var diceQueue = new Array(), gotDoubleSix = false;
+
     document.getElementById("rsnd").checked = rules.snd !== 0;
 
     var actx = null;
@@ -244,12 +222,13 @@
         } catch (e) {}
       }, 150);
     }
+
     function saveSetup() {
       for (var i = 0; i < cnt; i++) {
         var el = document.getElementById("pn" + i);
         if (el) names[i] = el.value;
       }
-      setStore("pd_ludo", JSON.stringify({ cnt: cnt, names: names, rules: rules }));
+      setStore("pd_ludo_ng", JSON.stringify({ cnt: cnt, names: names, rules: rules }));
     }
 
     function drawSetup() {
@@ -287,7 +266,6 @@
       var svg = document.getElementById("boardSvg");
       var out = '<rect x="0" y="0" width="150" height="150" fill="#ffffff"/>';
 
-      // Draw 15x15 Track Grid & Colored Home Lanes
       for (var r = 0; r < 15; r++) {
         for (var c = 0; c < 15; c++) {
           if ((r < 6 && c < 6) || (r < 6 && c > 8) || (r > 8 && c > 8) || (r > 8 && c < 6) || (r >= 6 && r <= 8 && c >= 6 && c <= 8)) continue;
@@ -301,7 +279,6 @@
         }
       }
 
-      // Draw 4 Glossy Corner Yards with White Inner Boxes & Circular Pockets
       var yardMeta = new Array(
         { x: 0, y: 0, seat: 0 },
         { x: 90, y: 0, seat: 1 },
@@ -318,14 +295,12 @@
         }
       }
 
-      // Draw Center 4-Triangle Goal Crown
       out += '<polygon points="60,60 75,75 60,90" fill="' + COLORS[0] + '" stroke="#ffffff" stroke-width="0.8"/>';
       out += '<polygon points="60,60 90,60 75,75" fill="' + COLORS[1] + '" stroke="#ffffff" stroke-width="0.8"/>';
       out += '<polygon points="90,60 90,90 75,75" fill="' + COLORS[2] + '" stroke="#ffffff" stroke-width="0.8"/>';
       out += '<polygon points="60,90 75,75 90,90" fill="' + COLORS[3] + '" stroke="#ffffff" stroke-width="0.8"/>';
       out += '<circle cx="75" cy="75" r="5" fill="#ffffff" opacity="0.9"/>';
 
-      // Draw Safe Stars
       for (var s = 0; s < SAFE_TILES.length; s++) {
         var st = TRACK[SAFE_TILES[s]];
         var isColoredStart = (SAFE_TILES[s] === 0 || SAFE_TILES[s] === 13 || SAFE_TILES[s] === 26 || SAFE_TILES[s] === 39);
@@ -334,7 +309,6 @@
 
       svg.innerHTML = out;
     }
-
     function getTokenCoords(tokObj) {
       var seat = tokObj.seat;
       var step = tokObj.step;
@@ -383,16 +357,22 @@
           var pos = getTokenCoords(tok);
           var el = document.getElementById("tok_" + pIdx + "_" + tIdx);
           if (el) {
-            var shift = tok.step >= 0 ? ((tok.seat - 1.5) * 0.45) : 0;
-            el.style.left = ((pos.c + 0.5) * (100 / 15) + shift) + "%";
-            el.style.top = ((pos.r + 0.5) * (100 / 15) + shift) + "%";
-            el.classList.toggle("movable", pIdx === turn && pendingRoll > 0 && movableTokens.indexOf(tIdx) !== -1);
+            // Hide scored/won tokens (step === 56) cleanly so they don't clutter the center
+            if (tok.step === 56) {
+              el.style.display = "none";
+            } else {
+              el.style.display = "block";
+              var shift = tok.step >= 0 ? ((tok.seat - 1.5) * 0.45) : 0;
+              el.style.left = ((pos.c + 0.5) * (100 / 15) + shift) + "%";
+              el.style.top = ((pos.r + 0.5) * (100 / 15) + shift) + "%";
+              el.classList.toggle("movable", pIdx === turn && pendingRoll > 0 && movableTokens.indexOf(tIdx) !== -1);
+            }
           }
         }
       }
     }
 
-        function hud(message) {
+    function hud(message) {
       var cur = P[turn];
       var dotsHtml = "";
       for (var s = 0; s < cur.seats.length; s++) {
@@ -412,7 +392,7 @@
         chipsEl.innerHTML = ch;
       }
 
-      var needInput = !busy && !over && pendingRoll === 0 && (rules.d2 ? diceQueue.length < 2 : diceQueue.length < 1);
+      var needInput = !busy && !over && pendingRoll === 0 && diceQueue.length < 2;
       var dbtns = document.querySelectorAll(".dbtn");
       for (var i = 0; i < dbtns.length; i++) {
         dbtns[i].disabled = !needInput;
@@ -437,32 +417,22 @@
       for (var t = 0; t < cur.tokens.length; t++) {
         var st = cur.tokens[t].step;
         if (st === -1 && d === 6) valid.push(t);
-        else if (st >= 0 && st + d <= 56) valid.push(t);
+        else if (st >= 0 && st < 56 && st + d <= 56) valid.push(t);
       }
       return valid;
     }
 
     function handleRoll(d) {
-      if (busy || over || pendingRoll > 0) return;
+      if (busy || over || pendingRoll > 0 || diceQueue.length >= 2) return;
       var cur = P[turn];
-
-      if (rules.d2) {
-        if (diceQueue.length >= 2) return;
-        diceQueue.push(d);
-        beep(480 + diceQueue.length * 80, "sine", 0.08);
-        if (diceQueue.length === 1) {
-          hud(cur.name + " entered Die 1 (" + d + ") — tap Die 2!");
-          return;
-        }
-        gotDoubleSix = (diceQueue[0] === 6 && diceQueue[1] === 6);
-        bonusEarned = false;
-        processNextDie();
-      } else {
-        diceQueue = new Array(d);
-        gotDoubleSix = (d === 6);
-        bonusEarned = false;
-        processNextDie();
+      diceQueue.push(d);
+      beep(480 + diceQueue.length * 80, "sine", 0.08);
+      if (diceQueue.length === 1) {
+        hud(cur.name + " entered Die 1 (" + d + ") — tap Die 2!");
+        return;
       }
+      gotDoubleSix = (diceQueue[0] === 6 && diceQueue[1] === 6);
+      processNextDie();
     }
 
     function processNextDie() {
@@ -475,7 +445,6 @@
       var d = diceQueue[0];
       var valid = getValidTokensForDie(cur, d);
 
-      // If Die 1 is blocked but Die 2 can move (e.g. rolled 4 then 6 while all tokens are in yard), swap them automatically!
       if (valid.length === 0 && diceQueue.length === 2) {
         var validSecond = getValidTokensForDie(cur, diceQueue[1]);
         if (validSecond.length > 0) {
@@ -535,6 +504,7 @@
       }
 
       var newStep = tok.step;
+      // Nigerian Ludo Capture Rule: Attacker wins immediately (step = 56) & victim returns to yard (step = -1)
       if (newStep >= 0 && newStep <= 50) {
         var myGlobal = (START_IDX[tok.seat] + newStep) % 52;
         var isSafe = SAFE_TILES.indexOf(myGlobal) !== -1;
@@ -546,27 +516,30 @@
               if (opTok.step >= 0 && opTok.step <= 50) {
                 var opGlobal = (START_IDX[opTok.seat] + opTok.step) % 52;
                 if (opGlobal === myGlobal) {
-                  opTok.step = -1;
+                  opTok.step = -1;   // Victim sent back to yard
+                  tok.step = 56;     // Attacking token scores/wins immediately!
                   captured = true;
-                  bonusEarned = true;
+                  break;
                 }
               }
             }
+            if (captured) break;
           }
         }
       }
 
       if (captured) {
-        beep(240, "sawtooth", 0.25);
-        say(cur.name + " captured an opponent!");
+        beep(740, "triangle", 0.25);
+        say(cur.name + " pecked an opponent and scored a token!");
         if (navigator.vibrate) navigator.vibrate(new Array(120, 60, 120));
         updateAllPositions();
-        hud("💥 " + cur.name + " captured an opponent!");
-        await wait(300);
+        hud("💥 " + cur.name + " knocked opponent home & scored that token!");
+        await wait(450);
       } else if (newStep === 56) {
         beep(740, "triangle", 0.2);
-        hud("⭐ Token reached home!");
-        await wait(200);
+        updateAllPositions();
+        hud("⭐ " + cur.name + " scored a token!");
+        await wait(250);
       }
 
       var done = 0;
@@ -577,7 +550,7 @@
         diceQueue = new Array();
         beep(880, "triangle", 0.4);
         say(cur.name + " wins Ludo!");
-        hud("🏆 " + cur.name + " brought all tokens home and won!");
+        hud("🏆 " + cur.name + " scored all tokens and won!");
         return;
       }
 
@@ -587,17 +560,23 @@
 
     function finishTurn() {
       var cur = P[turn];
-      if (rules.b6 && (gotDoubleSix || bonusEarned)) {
+      // Only Double-6 (6 + 6) gives a bonus roll; captures do NOT give an extra turn
+      if (gotDoubleSix) {
         gotDoubleSix = false;
-        bonusEarned = false;
-        say("Bonus roll for " + cur.name);
-        hud("⚡ Bonus roll for " + cur.name + "!");
+        say("Double six! Bonus roll for " + cur.name);
+        hud("⚡ Double 6! Bonus roll for " + cur.name + "!");
       } else {
         turn = (turn + 1) % P.length;
         say(P[turn].name + "'s turn");
-        hud(P[turn].name + ", roll your physical " + (rules.d2 ? "2 dice!" : "die!"));
+        hud(P[turn].name + ", roll your 2 physical dice!");
       }
     }
+
+    var dbtns = document.querySelectorAll(".dbtn");
+    for (var b = 0; b < dbtns.length; b++) {
+      dbtns[b].onclick = function() { handleRoll(Number(this.getAttribute("data-d"))); };
+    }
+
     document.getElementById("mute").onclick = function() { rules.snd = rules.snd ? 0 : 1; saveSetup(); hud(); };
     document.getElementById("menu").onclick = function() {
       document.getElementById("v2").style.display = "none";
@@ -605,11 +584,8 @@
     };
 
     document.getElementById("go").onclick = function() {
-            rules = {
-        d2: document.getElementById("r2d").checked ? 1 : 0,
-        b6: document.getElementById("r6").checked ? 1 : 0,
-        snd: document.getElementById("rsnd").checked ? 1 : 0
-      };
+      saveSetup();
+      rules = { snd: document.getElementById("rsnd").checked ? 1 : 0 };
       saveSetup();
       var seatGroups = cnt === 2
         ? new Array(new Array(0, 2), new Array(1, 3))
@@ -630,17 +606,20 @@
           tokens: myTokens
         });
       }
-      turn = 0; over = false; busy = false; pendingRoll = 0;
+      turn = 0;
+      over = false;
+      busy = false;
+      pendingRoll = 0;
       diceQueue = new Array();
       gotDoubleSix = false;
-      bonusEarned = false;
+
       document.getElementById("v1").style.display = "none";
       document.getElementById("v2").style.display = "block";
       buildBoard();
       renderTokens();
       beep(520, "triangle", 0.15);
-      say("Ludo started. " + P[0].name + ", roll your dice");
-      hud(P[0].name + ", roll your physical die and tap 1–6!");
+      say("Nigerian Ludo started. " + P[0].name + ", roll your 2 dice");
+      hud(P[0].name + ", roll your 2 physical dice and tap Die 1!");
     };
 
     var htpModal = document.getElementById("htpModal");
@@ -656,7 +635,9 @@
     }
     applyTheme();
     document.getElementById("themeBtn").onclick = function() {
-      isLight = !isLight; setStore("pd_theme", isLight ? "light" : "dark"); applyTheme();
+      isLight = !isLight;
+      setStore("pd_theme", isLight ? "light" : "dark");
+      applyTheme();
     };
   </script>
 </body>
