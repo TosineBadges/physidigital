@@ -70,21 +70,83 @@
   align-items: center;
   margin-bottom: 12px;
 }
-.htp-box {
-  background: #0f172a;
+/* Full-Screen How to Play Modal */
+#htpModal {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(9, 13, 22, 0.88);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.htp-modal-card {
+  width: 100%;
+  max-width: 420px;
+  background: #1e293b;
+  border: 1px solid #38bdf866;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+  animation: spFadeUp 0.25s ease forwards;
+}
+body.light .htp-modal-card {
+  background: #ffffff;
+  color: #0f172a;
+}
+.htp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.htp-header h3 {
+  font-size: 18px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+.htp-step {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: #0f172a99;
   border: 1px solid #334155;
   border-radius: 12px;
-  padding: 12px;
-  margin-bottom: 14px;
-  font-size: 12.5px;
-  color: #cbd5e1;
-  line-height: 1.5;
+  padding: 10px 12px;
+  margin-bottom: 9px;
 }
-.htp-box p {
-  margin-bottom: 6px;
+body.light .htp-step {
+  background: #f8fafc;
+  border-color: #cbd5e1;
 }
-.htp-box p:last-child {
-  margin-bottom: 0;
+.htp-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #38bdf8;
+  color: #0f172a;
+  font-weight: 900;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.htp-step b {
+  display: block;
+  font-size: 13.5px;
+  margin-bottom: 2px;
+}
+.htp-step p {
+  font-size: 12px;
+  color: #94a3b8;
+  line-height: 1.4;
+}
+body.light .htp-step p {
+  color: #475569;
 }
 /* Light Mode Overrides */
 body.light {
@@ -397,23 +459,57 @@ body.light .game-card-info p {
     <div id="v1" class="card hide" style="display:none;">
       <div class="hero">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-          <button id="backHubBtn" class="mini-btn" type="button">← All Games</button>
           <span class="tag">🎲 PHYSIDIGITAL</span>
         </div>
         <h1>Snakes &amp; Ladders</h1>
         <p class="sub">Real physical dice. Smart shared board.</p>
       </div>
-
       <button id="htpBtn" class="htp-btn" type="button">
         <span>📖 How to Play</span>
-        <span id="htpArrow">▼</span>
       </button>
-      <div id="htpBox" class="htp-box hide">
-        <p><strong>1. Grab Real Dice:</strong> Use 1 or 2 physical dice on your table and gather 2–4 players around one phone.</p>
-        <p><strong>2. Roll &amp; Tap:</strong> Roll your physical die on your turn, then tap the matching number on the screen to move your avatar.</p>
-        <p><strong>3. Climb &amp; Dodge:</strong> Land on green ladders to climb up, avoid red snakes that slide you down, and be the first to reach square <strong>100</strong>!</p>
+  <!-- FULL-SCREEN HOW TO PLAY MODAL -->
+  <div id="htpModal" class="hide" style="display:none;">
+    <div class="htp-modal-card">
+      <div class="htp-header">
+        <h3>📖 How to Play</h3>
+        <button id="closeHtpTop" class="mini-btn" type="button">✕ Close</button>
       </div>
 
+      <div class="htp-step">
+        <div class="htp-num">1</div>
+        <div>
+          <b>Grab 1 or 2 Physical Dice</b>
+          <p>Gather 2–4 friends around one phone with real dice on your table.</p>
+        </div>
+      </div>
+
+      <div class="htp-step">
+        <div class="htp-num">2</div>
+        <div>
+          <b>Set Names &amp; Start</b>
+          <p>Pick player count, tap icons to choose avatars, and hit <strong>Start Game</strong>.</p>
+        </div>
+      </div>
+
+      <div class="htp-step">
+        <div class="htp-num">3</div>
+        <div>
+          <b>Roll Real Dice &amp; Tap Number</b>
+          <p>Toss your real die on your turn, then tap the matching number (1–6 or 2–12) on the phone.</p>
+        </div>
+      </div>
+
+      <div class="htp-step">
+        <div class="htp-num">4</div>
+        <div>
+          <b>Climb Ladders &amp; Race to 100</b>
+          <p>Green ladders boost you up, red snakes slide you down. First player to hit exact <strong>100</strong> wins!</p>
+        </div>
+      </div>
+
+      <button id="closeHtpBtn" class="go" type="button" style="margin-top:8px;">Got It, Let's Play! ▶</button>
+    </div>
+  </div>
       <div class="lbl-row">
         <span class="lbl">Players</span>
         <button id="shuf" class="mini-btn" type="button">🔀 Shuffle Order</button>
@@ -811,13 +907,36 @@ body.light .game-card-info p {
       homeView.classList.remove("hide");
       homeView.style.display = "block";
     };
+    var htpModal = document.getElementById("htpModal");
+    function openHtp() {
+      beep(520, "sine", 0.08, 0);
+      if (htpModal) {
+        htpModal.classList.remove("hide");
+        htpModal.style.display = "flex";
+      }
+    }
+    function closeHtp() {
+      beep(460, "sine", 0.08, 0);
+      if (htpModal) {
+        htpModal.classList.add("hide");
+        htpModal.style.display = "none";
+      }
+    }
 
-    document.getElementById("htpBtn").onclick = function() {
-      var box = document.getElementById("htpBox");
-      var isHidden = box.classList.toggle("hide");
-      document.getElementById("htpArrow").textContent = isHidden ? "▼" : "▲";
-    };
+    var htpBtn = document.getElementById("htpBtn");
+    if (htpBtn) htpBtn.onclick = openHtp;
 
+    var closeHtpBtn = document.getElementById("closeHtpBtn");
+    if (closeHtpBtn) closeHtpBtn.onclick = closeHtp;
+
+    var closeHtpTop = document.getElementById("closeHtpTop");
+    if (closeHtpTop) closeHtpTop.onclick = closeHtp;
+
+    if (htpModal) {
+      htpModal.onclick = function(e) {
+        if (e.target === htpModal) closeHtp();
+      };
+    }
     var isLight = getStore("pd_theme") === "light";
     function applyTheme() {
       document.body.classList.toggle("light", isLight);
