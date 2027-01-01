@@ -57,6 +57,26 @@
     body.light .cbtn, body.light .prow, body.light .rules-box, body.light .htp-btn, body.light .mini-btn, body.light .ibtn, body.light .htp-step { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
     body.light .cbtn.on { background: #0284c7; color: #fff; }
     body.light .prow input, body.light .rule { color: #0f172a; }
+  .dice-chips {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 6px 0 2px;
+  min-height: 28px;
+}
+.dchip {
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: #0f172a;
+  border: 1px solid #38bdf8;
+  color: #38bdf8;
+  font-weight: 800;
+  font-size: 13px;
+}
+.dchip.active-die {
+  background: #38bdf8;
+  color: #0f172a;
+}
   </style>
 </head>
 <body>
@@ -88,12 +108,13 @@
 
       <div class="lbl-row"><span class="lbl">House Rules</span></div>
       <div class="rules-box">
+        <label class="rule"><span>🎲 2 Physical Dice (Nigerian Style)</span><input type="checkbox" id="r2d" checked /></label>
         <label class="rule"><span>⚡ Bonus roll on 6 &amp; captures</span><input type="checkbox" id="r6" checked /></label>
         <label class="rule"><span>🔊 Sound Effects &amp; Voice</span><input type="checkbox" id="rsnd" checked /></label>
       </div>
 
       <button id="go" class="go" type="button">Start Ludo ▶</button>
-      <div class="ft">PhysiDigital • physidigital.com.ng</div>
+      <div class="ft">PhysiDigital • physidigital.onrender.com</div>
     </div>
 
     <!-- LUDO BOARD (#v2) -->
@@ -115,6 +136,7 @@
       </div>
 
       <div id="msg" class="msg">Roll your physical die and tap 1–6</div>
+      <div id="diceChips" class="dice-chips"></div>
       <div class="pad">
         <button class="dbtn" data-d="1" type="button">1</button>
         <button class="dbtn" data-d="2" type="button">2</button>
@@ -187,9 +209,10 @@
     try { saved = JSON.parse(getStore("pd_ludo") || "null"); } catch (e) {}
     var cnt = saved && (saved.cnt === 2 || saved.cnt === 4) ? saved.cnt : 2;
     var names = saved && saved.names ? saved.names : new Array("Player 1", "Player 2", "Player 3", "Player 4");
-    var rules = saved && saved.rules ? saved.rules : { b6: 1, snd: 1 };
-
+     var rules = saved && saved.rules ? saved.rules : { b6: 1, snd: 1, d2: 1 };
+    if (document.getElementById("r2d")) document.getElementById("r2d").checked = rules.d2 !== 0;
     var P = new Array(), turn = 0, busy = false, over = false, pendingRoll = 0, movableTokens = new Array();
+    var diceQueue = new Array(), gotDoubleSix = false, bonusEarned = false;
 
     document.getElementById("r6").checked = Boolean(rules.b6);
     document.getElementById("rsnd").checked = rules.snd !== 0;
@@ -369,7 +392,7 @@
       }
     }
 
-    function hud(message) {
+        function hud(message) {
       var cur = P[turn];
       var dotsHtml = "";
       for (var s = 0; s < cur.seats.length; s++) {
@@ -380,9 +403,19 @@
       document.getElementById("mute").textContent = rules.snd ? "🔊" : "🔇";
       if (message) document.getElementById("msg").textContent = message;
 
+      var chipsEl = document.getElementById("diceChips");
+      if (chipsEl) {
+        var ch = "";
+        for (var q = 0; q < diceQueue.length; q++) {
+          ch += '<span class="dchip ' + (q === 0 && pendingRoll > 0 ? "active-die" : "") + '">Die ' + (q + 1) + ': ' + diceQueue[q] + '</span>';
+        }
+        chipsEl.innerHTML = ch;
+      }
+
+      var needInput = !busy && !over && pendingRoll === 0 && (rules.d2 ? diceQueue.length < 2 : diceQueue.length < 1);
       var dbtns = document.querySelectorAll(".dbtn");
       for (var i = 0; i < dbtns.length; i++) {
-        dbtns[i].disabled = Boolean(busy || over || pendingRoll > 0);
+        dbtns[i].disabled = !needInput;
       }
 
       var sb = document.getElementById("sb");
@@ -396,24 +429,69 @@
         sb.innerHTML += '<div class="pill ' + (p === turn && !over ? "act" : "") + '"><span>' + pDots + ' ' + P[p].name + '</span><b>' + homeCount + '/' + totalToks + ' 🏆</b></div>';
       }
     }
+
     function wait(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
 
-    function handleRoll(d) {
-      if (busy || over || pendingRoll > 0) return;
-      var cur = P[turn];
+    function getValidTokensForDie(cur, d) {
       var valid = new Array();
       for (var t = 0; t < cur.tokens.length; t++) {
         var st = cur.tokens[t].step;
         if (st === -1 && d === 6) valid.push(t);
         else if (st >= 0 && st + d <= 56) valid.push(t);
       }
+      return valid;
+    }
+
+    function handleRoll(d) {
+      if (busy || over || pendingRoll > 0) return;
+      var cur = P[turn];
+
+      if (rules.d2) {
+        if (diceQueue.length >= 2) return;
+        diceQueue.push(d);
+        beep(480 + diceQueue.length * 80, "sine", 0.08);
+        if (diceQueue.length === 1) {
+          hud(cur.name + " entered Die 1 (" + d + ") — tap Die 2!");
+          return;
+        }
+        gotDoubleSix = (diceQueue[0] === 6 && diceQueue[1] === 6);
+        bonusEarned = false;
+        processNextDie();
+      } else {
+        diceQueue = new Array(d);
+        gotDoubleSix = (d === 6);
+        bonusEarned = false;
+        processNextDie();
+      }
+    }
+
+    function processNextDie() {
+      var cur = P[turn];
+      if (diceQueue.length === 0) {
+        finishTurn();
+        return;
+      }
+
+      var d = diceQueue[0];
+      var valid = getValidTokensForDie(cur, d);
+
+      // If Die 1 is blocked but Die 2 can move (e.g. rolled 4 then 6 while all tokens are in yard), swap them automatically!
+      if (valid.length === 0 && diceQueue.length === 2) {
+        var validSecond = getValidTokensForDie(cur, diceQueue[1]);
+        if (validSecond.length > 0) {
+          var tmp = diceQueue[0];
+          diceQueue[0] = diceQueue[1];
+          diceQueue[1] = tmp;
+          d = diceQueue[0];
+          valid = validSecond;
+        }
+      }
 
       if (valid.length === 0) {
-        beep(200, "triangle", 0.15);
-        var prevName = cur.name;
-        turn = (turn + 1) % P.length;
-        say("No moves for " + prevName + ". " + P[turn].name + "'s turn");
-        hud("No valid moves for " + prevName + "! " + P[turn].name + "'s turn.");
+        beep(200, "triangle", 0.14);
+        var skipped = diceQueue.shift();
+        hud(cur.name + " cannot play " + skipped + "...");
+        setTimeout(processNextDie, 500);
         return;
       }
 
@@ -425,7 +503,7 @@
         executeMove(valid[0]);
       } else {
         beep(520, "sine", 0.1);
-        hud(cur.name + " rolled " + d + " — tap a glowing token to move!");
+        hud(cur.name + ": tap a glowing token to play " + d + "!");
       }
     }
 
@@ -433,6 +511,7 @@
       var d = pendingRoll;
       pendingRoll = 0;
       movableTokens = new Array();
+      diceQueue.shift();
       busy = true;
       updateAllPositions();
       hud();
@@ -451,7 +530,7 @@
           tok.step++;
           beep(380 + s * 40, "sine", 0.08);
           updateAllPositions();
-          await wait(180);
+          await wait(170);
         }
       }
 
@@ -469,6 +548,7 @@
                 if (opGlobal === myGlobal) {
                   opTok.step = -1;
                   captured = true;
+                  bonusEarned = true;
                 }
               }
             }
@@ -476,17 +556,17 @@
         }
       }
 
-      var extraMsg = "";
       if (captured) {
-        extraMsg = "💥 " + cur.name + " captured an opponent!";
         beep(240, "sawtooth", 0.25);
         say(cur.name + " captured an opponent!");
         if (navigator.vibrate) navigator.vibrate(new Array(120, 60, 120));
         updateAllPositions();
+        hud("💥 " + cur.name + " captured an opponent!");
         await wait(300);
       } else if (newStep === 56) {
-        extraMsg = "⭐ Token reached home!";
         beep(740, "triangle", 0.2);
+        hud("⭐ Token reached home!");
+        await wait(200);
       }
 
       var done = 0;
@@ -494,29 +574,30 @@
       if (done === cur.tokens.length) {
         over = true;
         busy = false;
+        diceQueue = new Array();
         beep(880, "triangle", 0.4);
         say(cur.name + " wins Ludo!");
         hud("🏆 " + cur.name + " brought all tokens home and won!");
         return;
       }
 
-      if (rules.b6 && (d === 6 || captured)) {
-        busy = false;
+      busy = false;
+      processNextDie();
+    }
+
+    function finishTurn() {
+      var cur = P[turn];
+      if (rules.b6 && (gotDoubleSix || bonusEarned)) {
+        gotDoubleSix = false;
+        bonusEarned = false;
         say("Bonus roll for " + cur.name);
-        hud((extraMsg ? extraMsg + " " : "") + "Bonus roll for " + cur.name + "!");
+        hud("⚡ Bonus roll for " + cur.name + "!");
       } else {
         turn = (turn + 1) % P.length;
-        busy = false;
-        if (!extraMsg) say(P[turn].name + "'s turn");
-        hud((extraMsg ? extraMsg + " " : "") + P[turn].name + ", roll your physical die!");
+        say(P[turn].name + "'s turn");
+        hud(P[turn].name + ", roll your physical " + (rules.d2 ? "2 dice!" : "die!"));
       }
     }
-
-    var dbtns = document.querySelectorAll(".dbtn");
-    for (var b = 0; b < dbtns.length; b++) {
-      dbtns[b].onclick = function() { handleRoll(Number(this.getAttribute("data-d"))); };
-    }
-
     document.getElementById("mute").onclick = function() { rules.snd = rules.snd ? 0 : 1; saveSetup(); hud(); };
     document.getElementById("menu").onclick = function() {
       document.getElementById("v2").style.display = "none";
@@ -524,8 +605,11 @@
     };
 
     document.getElementById("go").onclick = function() {
-      saveSetup();
-      rules = { b6: document.getElementById("r6").checked ? 1 : 0, snd: document.getElementById("rsnd").checked ? 1 : 0 };
+            rules = {
+        d2: document.getElementById("r2d").checked ? 1 : 0,
+        b6: document.getElementById("r6").checked ? 1 : 0,
+        snd: document.getElementById("rsnd").checked ? 1 : 0
+      };
       saveSetup();
       var seatGroups = cnt === 2
         ? new Array(new Array(0, 2), new Array(1, 3))
@@ -547,6 +631,9 @@
         });
       }
       turn = 0; over = false; busy = false; pendingRoll = 0;
+      diceQueue = new Array();
+      gotDoubleSix = false;
+      bonusEarned = false;
       document.getElementById("v1").style.display = "none";
       document.getElementById("v2").style.display = "block";
       buildBoard();
