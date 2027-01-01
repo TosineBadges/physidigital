@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>PhysiDigital | Ludo</title>
+  <link rel="icon" type="image/png" href="/icon.png?v=2" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: radial-gradient(circle at top, #1e293b, #090d16); color: #f8fafc; min-height: 100dvh; display: flex; justify-content: center; align-items: center; padding: 10px; }
+    .app { width: 100%; max-width: 440px; }
+    .card { background: #1e293bee; border: 1px solid #334155; border-radius: 20px; padding: 18px; box-shadow: 0 16px 40px #00000066; }
+    .hero { text-align: center; margin-bottom: 14px; }
+    .tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 99px; background: #38bdf81a; border: 1px solid #38bdf844; color: #38bdf8; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; }
+    h1 { font-size: 24px; margin: 8px 0 3px; background: linear-gradient(90deg, #fff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .sub { color: #94a3b8; font-size: 12.5px; }
+    .htp-btn { width: 100%; background: #0f172a99; border: 1px solid #334155; color: #38bdf8; padding: 9px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 6px; }
+    .lbl-row { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 6px; }
+    .lbl { font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .mini-btn { background: #0f172a; border: 1px solid #334155; color: #38bdf8; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 6px; cursor: pointer; text-decoration: none; }
+    .cnt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .cbtn { padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .cbtn.on { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+    .plist { display: flex; flex-direction: column; gap: 7px; }
+    .prow { display: flex; align-items: center; gap: 8px; background: #0f172a; padding: 6px 10px; border-radius: 11px; border: 1px solid #334155; }
+    .av { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff4; flex-shrink: 0; }
+    .prow input { background: none; border: none; color: #fff; font-size: 14px; width: 100%; outline: none; font-weight: 600; }
+    .rules-box { background: #0f172a88; border: 1px solid #334155; border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .rule { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #e2e8f0; cursor: pointer; }
+    .rule input { width: 18px; height: 18px; accent-color: #38bdf8; }
+    .go { width: 100%; padding: 14px; margin-top: 16px; border: none; border-radius: 12px; background: linear-gradient(135deg, #38bdf8, #818cf8); color: #0f172a; font-size: 16px; font-weight: 800; cursor: pointer; }
+    .hide { display: none !important; }
+    .bar { display: flex; justify-content: space-between; align-items: center; background: #1e293b; border: 1px solid #334155; padding: 8px 12px; border-radius: 12px; }
+    .ibtn { background: #0f172a; border: 1px solid #334155; color: #fff; padding: 6px 9px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #f8fafc; border-radius: 12px; overflow: hidden; border: 2px solid #334155; margin: 8px 0; }
+    .lgrid { display: grid; grid-template-columns: repeat(15, 1fr); grid-template-rows: repeat(15, 1fr); width: 100%; height: 100%; }
+    .lcell { border: 0.5px solid #94a3b866; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #334155; position: relative; }
+    .toks { position: absolute; inset: 0; pointer-events: none; }
+    .ltok { position: absolute; width: 5.2%; height: 5.2%; border-radius: 50%; border: 2px solid #ffffff; box-shadow: 0 2px 5px #0008; transform: translate(-50%, -50%); transition: left 0.18s ease, top 0.18s ease; pointer-events: auto; cursor: default; z-index: 4; }
+    .ltok.movable { cursor: pointer; z-index: 10; animation: pulseTok 0.8s infinite alternate; }
+    @keyframes pulseTok { 0% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 0 2px #fff, 0 0 10px #38bdf8; } 100% { transform: translate(-50%, -50%) scale(1.28); box-shadow: 0 0 0 3px #fde047, 0 0 14px #fde047; } }
+    .msg { text-align: center; font-size: 13px; background: #1e293b; border: 1px solid #334155; padding: 8px; border-radius: 10px; font-weight: 600; }
+    .pad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin: 8px 0; }
+    .dbtn { aspect-ratio: 1 / 1.05; border-radius: 11px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 18px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 #090d16; }
+    .dbtn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .sb { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 6px; }
+    .pill { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 6px 8px; display: flex; justify-content: space-between; font-size: 12px; }
+    .pill.act { border-color: #38bdf8; background: #0f172a; }
+    .ft { text-align: center; font-size: 11px; color: #64748b; margin-top: 8px; }
+    #htpModal { position: fixed; inset: 0; z-index: 9998; background: rgba(9,13,22,0.88); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .htp-card { width: 100%; max-width: 420px; background: #1e293b; border: 1px solid #38bdf866; border-radius: 20px; padding: 20px; }
+    .htp-step { display: flex; gap: 10px; background: #0f172a99; border: 1px solid #334155; border-radius: 12px; padding: 10px; margin-bottom: 8px; font-size: 12px; color: #cbd5e1; }
+    .htp-num { width: 24px; height: 24px; border-radius: 50%; background: #38bdf8; color: #0f172a; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    body.light { background: radial-gradient(circle at top, #f1f5f9, #cbd5e1); color: #0f172a; }
+    body.light .card, body.light .bar, body.light .msg, body.light .dbtn, body.light .pill, body.light .htp-card { background: #ffffff; border-color: #cbd5e1; color: #0f172a; }
+    body.light h1 { background: linear-gradient(90deg, #0f172a, #334155); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    body.light .cbtn, body.light .prow, body.light .rules-box, body.light .htp-btn, body.light .mini-btn, body.light .ibtn, body.light .htp-step { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
+    body.light .cbtn.on { background: #0284c7; color: #fff; }
+    body.light .prow input, body.light .rule { color: #0f172a; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- LUDO SETUP (#v1) -->
+    <div id="v1" class="card">
+      <div class="hero">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span class="tag">🎲 PHYSIDIGITAL</span>
+          <button id="themeBtn" class="mini-btn" type="button">☀️ Light Mode</button>
+        </div>
+        <h1>Ludo King-Style</h1>
+        <p class="sub">Real physical dice. Smart shared board.</p>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <a href="index.html" class="htp-btn" style="flex:1;text-decoration:none;">← Go Back</a>
+        <button id="htpBtn" class="htp-btn" type="button" style="flex:1.4;">📖 How to Play</button>
+      </div>
+
+      <div class="lbl-row"><span class="lbl">Players</span></div>
+      <div class="cnt">
+        <button class="cbtn on" data-n="2" type="button">2 Players</button>
+        <button class="cbtn" data-n="3" type="button">3 Players</button>
+        <button class="cbtn" data-n="4" type="button">4 Players</button>
+      </div>
+
+      <div class="lbl-row"><span class="lbl">Player Names</span></div>
+      <div id="plist" class="plist"></div>
+
+      <div class="lbl-row"><span class="lbl">House Rules</span></div>
+      <div class="rules-box">
+        <label class="rule"><span>⚡ Bonus roll on 6 &amp; captures</span><input type="checkbox" id="r6" checked /></label>
+        <label class="rule"><span>🔊 Sound Effects &amp; Voice</span><input type="checkbox" id="rsnd" checked /></label>
+      </div>
+
+      <button id="go" class="go" type="button">Start Ludo ▶</button>
+      <div class="ft">PhysiDigital • physidigital.com.ng</div>
+    </div>
+
+    <!-- LUDO BOARD (#v2) -->
+    <div id="v2" class="hide" style="display:none;">
+      <div class="bar">
+        <div style="display:flex;align-items:center;gap:8px;font-weight:700">
+          <span id="tdot" style="width:14px;height:14px;border-radius:50%;display:inline-block;"></span>
+          <span id="tname">Player 1's Turn</span>
+        </div>
+        <div style="display:flex;gap:5px">
+          <button id="mute" class="ibtn" type="button">🔊</button>
+          <button id="menu" class="ibtn" type="button">Menu</button>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div id="lgrid" class="lgrid"></div>
+        <div id="toks" class="toks"></div>
+      </div>
+
+      <div id="msg" class="msg">Roll your physical die and tap 1–6</div>
+      <div class="pad">
+        <button class="dbtn" data-d="1" type="button">1</button>
+        <button class="dbtn" data-d="2" type="button">2</button>
+        <button class="dbtn" data-d="3" type="button">3</button>
+        <button class="dbtn" data-d="4" type="button">4</button>
+        <button class="dbtn" data-d="5" type="button">5</button>
+        <button class="dbtn" data-d="6" type="button">6</button>
+      </div>
+
+      <div id="sb" class="sb"></div>
+      <div class="ft">PhysiDigital • physidigital.com.ng</div>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN HOW TO PLAY MODAL -->
+  <div id="htpModal" class="hide" style="display:none;">
+    <div class="htp-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="color:#38bdf8;font-size:17px;">📖 How to Play Ludo</h3>
+        <button id="closeHtpTop" class="mini-btn" type="button">✕ Close</button>
+      </div>
+      <div class="htp-step"><div class="htp-num">1</div><div><b style="display:block;margin-bottom:2px;">Roll Physical Dice &amp; Tap 1–6</b>Toss your real die on the table and tap the matching number on the phone.</div></div>
+      <div class="htp-step"><div class="htp-num">2</div><div><b style="display:block;margin-bottom:2px;">Roll a 6 to Leave Yard</b>Tap any glowing token to move it. Rolling a 6 brings a token out and gives a bonus roll!</div></div>
+      <div class="htp-step"><div class="htp-num">3</div><div><b style="display:block;margin-bottom:2px;">Capture &amp; Safe Stars (★)</b>Land on an opponent to send them back to base. Star tiles protect you from capture.</div></div>
+      <div class="htp-step"><div class="htp-num">4</div><div><b style="display:block;margin-bottom:2px;">Race All 4 Home</b>Be the first player to bring all 4 tokens into the center triangle to win!</div></div>
+      <button id="closeHtpBtn" class="go" type="button" style="margin-top:8px;">Got It, Let's Play! ▶</button>
+    </div>
+  </div>
+  <script>
+    var COLORS = new Array("#ef4444", "#22c55e", "#eab308", "#3b82f6");
+
+    var TRACK = new Array(
+      new Array(6,1), new Array(6,2), new Array(6,3), new Array(6,4), new Array(6,5),
+      new Array(5,6), new Array(4,6), new Array(3,6), new Array(2,6), new Array(1,6), new Array(0,6),
+      new Array(0,7), new Array(0,8),
+      new Array(1,8), new Array(2,8), new Array(3,8), new Array(4,8), new Array(5,8),
+      new Array(6,9), new Array(6,10), new Array(6,11), new Array(6,12), new Array(6,13), new Array(6,14),
+      new Array(7,14), new Array(8,14),
+      new Array(8,13), new Array(8,12), new Array(8,11), new Array(8,10), new Array(8,9),
+      new Array(9,8), new Array(10,8), new Array(11,8), new Array(12,8), new Array(13,8), new Array(14,8),
+      new Array(14,7), new Array(14,6),
+      new Array(13,6), new Array(12,6), new Array(11,6), new Array(10,6), new Array(9,6),
+      new Array(8,5), new Array(8,4), new Array(8,3), new Array(8,2), new Array(8,1), new Array(8,0),
+      new Array(7,0), new Array(6,0)
+    );
+
+    var HOMES = new Array(
+      new Array(new Array(7,1), new Array(7,2), new Array(7,3), new Array(7,4), new Array(7,5), new Array(7,6)),
+      new Array(new Array(1,7), new Array(2,7), new Array(3,7), new Array(4,7), new Array(5,7), new Array(6,7)),
+      new Array(new Array(7,13), new Array(7,12), new Array(7,11), new Array(7,10), new Array(7,9), new Array(7,8)),
+      new Array(new Array(13,7), new Array(12,7), new Array(11,7), new Array(10,7), new Array(9,7), new Array(8,7))
+    );
+
+    var YARDS = new Array(
+      new Array(new Array(1.8,1.8), new Array(1.8,3.6), new Array(3.6,1.8), new Array(3.6,3.6)),
+      new Array(new Array(1.8,10.8), new Array(1.8,12.6), new Array(3.6,10.8), new Array(3.6,12.6)),
+      new Array(new Array(10.8,10.8), new Array(10.8,12.6), new Array(12.6,10.8), new Array(12.6,12.6)),
+      new Array(new Array(10.8,1.8), new Array(10.8,3.6), new Array(12.6,1.8), new Array(12.6,3.6))
+    );
+
+    var START_IDX = new Array(0, 13, 26, 39);
+    var SAFE_TILES = new Array(0, 8, 13, 21, 26, 34, 39, 47);
+
+    function getStore(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function setStore(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+    var saved = null;
+    try { saved = JSON.parse(getStore("pd_ludo") || "null"); } catch (e) {}
+    var cnt = saved && saved.cnt ? saved.cnt : 2;
+    var names = saved && saved.names ? saved.names : new Array("Player 1", "Player 2", "Player 3", "Player 4");
+    var rules = saved && saved.rules ? saved.rules : { b6: 1, snd: 1 };
+
+    var P = new Array(), turn = 0, busy = false, over = false, pendingRoll = 0, movableTokens = new Array();
+
+    document.getElementById("r6").checked = Boolean(rules.b6);
+    document.getElementById("rsnd").checked = rules.snd !== 0;
+
+    var actx = null;
+    function beep(freq, type, dur, delay) {
+      if (!rules.snd) return;
+      type = type || "sine"; dur = dur || 0.12; delay = delay || 0;
+      try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!actx) actx = new AC();
+        if (actx.state === "suspended") actx.resume();
+        var o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + delay;
+        o.type = type; o.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur);
+      } catch (e) {}
+    }
+
+    function say(txt) {
+      if (!rules.snd || !("speechSynthesis" in window)) return;
+      setTimeout(function() {
+        try {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(txt);
+          u.lang = "en-US"; u.rate = 1.04;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }, 150);
+    }
+    function saveSetup() {
+      for (var i = 0; i < cnt; i++) {
+        var el = document.getElementById("pn" + i);
+        if (el) names[i] = el.value;
+      }
+      setStore("pd_ludo", JSON.stringify({ cnt: cnt, names: names, rules: rules }));
+    }
+
+    function drawSetup() {
+      var btns = document.querySelectorAll(".cbtn");
+      for (var b = 0; b < btns.length; b++) btns[b].classList.toggle("on", Number(btns[b].getAttribute("data-n")) === cnt);
+      var list = document.getElementById("plist");
+      list.innerHTML = "";
+      var seatOrder = cnt === 2 ? new Array(0, 2) : new Array(0, 1, 2, 3);
+      for (var i = 0; i < cnt; i++) {
+        (function(idx, seat) {
+          var row = document.createElement("div");
+          row.className = "prow";
+          row.innerHTML = '<div class="av" style="background:' + COLORS[seat] + '"></div><input id="pn' + idx + '" value="' + (names[idx] || "Player " + (idx + 1)) + '" maxlength="14" />';
+          list.appendChild(row);
+          row.querySelector("input").oninput = function() { names[idx] = this.value; saveSetup(); };
+        })(i, seatOrder[i]);
+      }
+    }
+    drawSetup();
+
+    var cbtns = document.querySelectorAll(".cbtn");
+    for (var k = 0; k < cbtns.length; k++) {
+      cbtns[k].onclick = function() { saveSetup(); cnt = Number(this.getAttribute("data-n")); beep(460); drawSetup(); };
+    }
+
+    function buildBoard() {
+      var grid = document.getElementById("lgrid");
+      grid.innerHTML = "";
+      for (var r = 0; r < 15; r++) {
+        for (var c = 0; c < 15; c++) {
+          var cell = document.createElement("div");
+          cell.className = "lcell";
+          var bg = "#ffffff";
+          if (r < 6 && c < 6) bg = "#fee2e2";
+          else if (r < 6 && c > 8) bg = "#dcfce7";
+          else if (r > 8 && c > 8) bg = "#fef9c3";
+          else if (r > 8 && c < 6) bg = "#dbeafe";
+          else if (r >= 6 && r <= 8 && c >= 6 && c <= 8) bg = "#0f172a";
+          else if (r === 7 && c >= 1 && c <= 5) bg = "#fca5a5";
+          else if (r === 6 && c === 1) bg = "#ef4444";
+          else if (c === 7 && r >= 1 && r <= 5) bg = "#86efac";
+          else if (r === 1 && c === 8) bg = "#22c55e";
+          else if (r === 7 && c >= 9 && c <= 13) bg = "#fde047";
+          else if (r === 8 && c === 13) bg = "#eab308";
+          else if (c === 7 && r >= 9 && r <= 13) bg = "#93c5fd";
+          else if (r === 13 && c === 6) bg = "#3b82f6";
+
+          cell.style.background = bg;
+          for (var s = 0; s < SAFE_TILES.length; s++) {
+            var st = TRACK[SAFE_TILES[s]];
+            if (st[0] === r && st[1] === c) cell.textContent = "★";
+          }
+          if (r === 7 && c === 7) { cell.textContent = "🏆"; cell.style.fontSize = "13px"; }
+          grid.appendChild(cell);
+        }
+      }
+    }
+
+    function getTokenCoords(seat, step, tokIdx) {
+      if (step === -1) {
+        var y = YARDS[seat][tokIdx];
+        return { r: y[0], c: y[1] };
+      }
+      if (step >= 51) {
+        var hIdx = step - 51;
+        if (hIdx > 5) hIdx = 5;
+        var h = HOMES[seat][hIdx];
+        return { r: h[0], c: h[1] };
+      }
+      var globalIdx = (START_IDX[seat] + step) % 52;
+      var t = TRACK[globalIdx];
+      return { r: t[0], c: t[1] };
+    }
+
+    function renderTokens() {
+      var wrap = document.getElementById("toks");
+      wrap.innerHTML = "";
+      for (var pIdx = 0; pIdx < P.length; pIdx++) {
+        for (var tIdx = 0; tIdx < 4; tIdx++) {
+          (function(pi, ti) {
+            var el = document.createElement("div");
+            el.className = "ltok";
+            el.id = "tok_" + pi + "_" + ti;
+            el.style.background = COLORS[P[pi].seat];
+            el.onclick = function() {
+              if (pi === turn && pendingRoll > 0 && movableTokens.indexOf(ti) !== -1) {
+                executeMove(ti);
+              }
+            };
+            wrap.appendChild(el);
+          })(pIdx, tIdx);
+        }
+      }
+      updateAllPositions();
+    }
+
+    function updateAllPositions() {
+      for (var pIdx = 0; pIdx < P.length; pIdx++) {
+        for (var tIdx = 0; tIdx < 4; tIdx++) {
+          var step = P[pIdx].tokens[tIdx];
+          var pos = getTokenCoords(P[pIdx].seat, step, tIdx);
+          var el = document.getElementById("tok_" + pIdx + "_" + tIdx);
+          if (el) {
+            var shift = (pIdx - 1.5) * 0.45;
+            el.style.left = ((pos.c + 0.5) * (100 / 15) + (step >= 0 ? shift : 0)) + "%";
+            el.style.top = ((pos.r + 0.5) * (100 / 15) + (step >= 0 ? shift : 0)) + "%";
+            el.classList.toggle("movable", pIdx === turn && pendingRoll > 0 && movableTokens.indexOf(tIdx) !== -1);
+          }
+        }
+      }
+    }
+
+    function hud(message) {
+      var cur = P[turn];
+      document.getElementById("tdot").style.background = COLORS[cur.seat];
+      document.getElementById("tname").textContent = over ? ("🏆 " + cur.name + " Wins!") : (cur.name + "'s Turn");
+      document.getElementById("mute").textContent = rules.snd ? "🔊" : "🔇";
+      if (message) document.getElementById("msg").textContent = message;
+
+      var dbtns = document.querySelectorAll(".dbtn");
+      for (var i = 0; i < dbtns.length; i++) {
+        dbtns[i].disabled = Boolean(busy || over || pendingRoll > 0);
+      }
+
+      var sb = document.getElementById("sb");
+      sb.innerHTML = "";
+      for (var p = 0; p < P.length; p++) {
+        var homeCount = 0;
+        for (var t = 0; t < 4; t++) if (P[p].tokens[t] === 56) homeCount++;
+        sb.innerHTML += '<div class="pill ' + (p === turn && !over ? "act" : "") + '"><span><b style="color:' + COLORS[P[p].seat] + '">●</b> ' + P[p].name + '</span><b>' + homeCount + '/4 🏆</b></div>';
+      }
+    }
+    function wait(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
+
+    function handleRoll(d) {
+      if (busy || over || pendingRoll > 0) return;
+      var cur = P[turn];
+      var valid = new Array();
+      for (var t = 0; t < 4; t++) {
+        var st = cur.tokens[t];
+        if (st === -1 && d === 6) valid.push(t);
+        else if (st >= 0 && st + d <= 56) valid.push(t);
+      }
+
+      if (valid.length === 0) {
+        beep(200, "triangle", 0.15);
+        var prevName = cur.name;
+        turn = (turn + 1) % P.length;
+        say("No moves for " + prevName + ". " + P[turn].name + "'s turn");
+        hud("No valid moves for " + prevName + "! " + P[turn].name + "'s turn.");
+        return;
+      }
+
+      pendingRoll = d;
+      movableTokens = valid;
+      updateAllPositions();
+
+      var allInYard = true;
+      for (var v = 0; v < valid.length; v++) if (cur.tokens[valid[v]] !== -1) allInYard = false;
+      if (valid.length === 1 || allInYard) {
+        executeMove(valid[0]);
+      } else {
+        beep(520, "sine", 0.1);
+        hud(cur.name + " rolled " + d + " — tap a glowing token to move!");
+      }
+    }
+
+    async function executeMove(tokIdx) {
+      var d = pendingRoll;
+      pendingRoll = 0;
+      movableTokens = new Array();
+      busy = true;
+      updateAllPositions();
+      hud();
+
+      var cur = P[turn];
+      var captured = false;
+
+      if (cur.tokens[tokIdx] === -1) {
+        cur.tokens[tokIdx] = 0;
+        beep(580, "triangle", 0.15);
+        updateAllPositions();
+        await wait(250);
+      } else {
+        for (var s = 0; s < d; s++) {
+          cur.tokens[tokIdx]++;
+          beep(380 + s * 40, "sine", 0.08);
+          updateAllPositions();
+          await wait(180);
+        }
+      }
+
+      var newStep = cur.tokens[tokIdx];
+      if (newStep >= 0 && newStep <= 50) {
+        var myGlobal = (START_IDX[cur.seat] + newStep) % 52;
+        var isSafe = SAFE_TILES.indexOf(myGlobal) !== -1;
+        if (!isSafe) {
+          for (var op = 0; op < P.length; op++) {
+            if (op === turn) continue;
+            for (var ot = 0; ot < 4; ot++) {
+              var opStep = P[op].tokens[ot];
+              if (opStep >= 0 && opStep <= 50) {
+                var opGlobal = (START_IDX[P[op].seat] + opStep) % 52;
+                if (opGlobal === myGlobal) {
+                  P[op].tokens[ot] = -1;
+                  captured = true;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      var extraMsg = "";
+      if (captured) {
+        extraMsg = "💥 " + cur.name + " captured an opponent!";
+        beep(240, "sawtooth", 0.25);
+        say(cur.name + " captured an opponent!");
+        if (navigator.vibrate) navigator.vibrate(new Array(120, 60, 120));
+        updateAllPositions();
+        await wait(300);
+      } else if (newStep === 56) {
+        extraMsg = "⭐ Token reached home!";
+        beep(740, "triangle", 0.2);
+      }
+
+      var done = 0;
+      for (var c = 0; c < 4; c++) if (cur.tokens[c] === 56) done++;
+      if (done === 4) {
+        over = true;
+        busy = false;
+        beep(880, "triangle", 0.4);
+        say(cur.name + " wins Ludo!");
+        hud("🏆 " + cur.name + " brought all 4 tokens home and won!");
+        return;
+      }
+
+      if (rules.b6 && (d === 6 || captured)) {
+        busy = false;
+        say("Bonus roll for " + cur.name);
+        hud((extraMsg ? extraMsg + " " : "") + "Bonus roll for " + cur.name + "!");
+      } else {
+        turn = (turn + 1) % P.length;
+        busy = false;
+        if (!extraMsg) say(P[turn].name + "'s turn");
+        hud((extraMsg ? extraMsg + " " : "") + P[turn].name + ", roll your physical die!");
+      }
+    }
+
+    var dbtns = document.querySelectorAll(".dbtn");
+    for (var b = 0; b < dbtns.length; b++) {
+      dbtns[b].onclick = function() { handleRoll(Number(this.getAttribute("data-d"))); };
+    }
+
+    document.getElementById("mute").onclick = function() { rules.snd = rules.snd ? 0 : 1; saveSetup(); hud(); };
+    document.getElementById("menu").onclick = function() {
+      document.getElementById("v2").style.display = "none";
+      document.getElementById("v1").style.display = "block";
+    };
+
+    document.getElementById("go").onclick = function() {
+      saveSetup();
+      rules = { b6: document.getElementById("r6").checked ? 1 : 0, snd: document.getElementById("rsnd").checked ? 1 : 0 };
+      saveSetup();
+      var seatOrder = cnt === 2 ? new Array(0, 2) : new Array(0, 1, 2, 3);
+      P = new Array();
+      for (var i = 0; i < cnt; i++) {
+        P.push({ name: (names[i] || "").trim() || ("Player " + (i + 1)), seat: seatOrder[i], tokens: new Array(-1, -1, -1, -1) });
+      }
+      turn = 0; over = false; busy = false; pendingRoll = 0;
+      document.getElementById("v1").style.display = "none";
+      document.getElementById("v2").style.display = "block";
+      buildBoard();
+      renderTokens();
+      beep(520, "triangle", 0.15);
+      say("Ludo started. " + P[0].name + ", roll your dice");
+      hud(P[0].name + ", roll your physical die and tap 1–6!");
+    };
+
+    var htpModal = document.getElementById("htpModal");
+    document.getElementById("htpBtn").onclick = function() { htpModal.style.display = "flex"; };
+    document.getElementById("closeHtpBtn").onclick = function() { htpModal.style.display = "none"; };
+    document.getElementById("closeHtpTop").onclick = function() { htpModal.style.display = "none"; };
+    htpModal.onclick = function(e) { if (e.target === htpModal) htpModal.style.display = "none"; };
+
+    var isLight = getStore("pd_theme") === "light";
+    function applyTheme() {
+      document.body.classList.toggle("light", isLight);
+      document.getElementById("themeBtn").textContent = isLight ? "🌙 Dark Mode" : "☀️ Light Mode";
+    }
+    applyTheme();
+    document.getElementById("themeBtn").onclick = function() {
+      isLight = !isLight; setStore("pd_theme", isLight ? "light" : "dark"); applyTheme();
+    };
+  </script>
+</body>
+</html>
