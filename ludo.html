@@ -18,12 +18,13 @@
     .lbl-row { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 6px; }
     .lbl { font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
     .mini-btn { background: #0f172a; border: 1px solid #334155; color: #38bdf8; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 6px; cursor: pointer; text-decoration: none; }
-    .cnt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .cbtn { padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .cnt { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .cbtn { padding: 11px; border-radius: 11px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-weight: 700; font-size: 13px; cursor: pointer; }
     .cbtn.on { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
-    .plist { display: flex; flex-direction: column; gap: 7px; }
-    .prow { display: flex; align-items: center; gap: 8px; background: #0f172a; padding: 6px 10px; border-radius: 11px; border: 1px solid #334155; }
-    .av { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff4; flex-shrink: 0; }
+    .plist { display: flex; flex-direction: column; gap: 8px; }
+    .prow { display: flex; align-items: center; gap: 8px; background: #0f172a; padding: 8px 12px; border-radius: 11px; border: 1px solid #334155; }
+    .av-pair { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .av { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff5; }
     .prow input { background: none; border: none; color: #fff; font-size: 14px; width: 100%; outline: none; font-weight: 600; }
     .rules-box { background: #0f172a88; border: 1px solid #334155; border-radius: 12px; padding: 8px 12px; display: flex; flex-direction: column; gap: 8px; }
     .rule { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #e2e8f0; cursor: pointer; }
@@ -32,19 +33,18 @@
     .hide { display: none !important; }
     .bar { display: flex; justify-content: space-between; align-items: center; background: #1e293b; border: 1px solid #334155; padding: 8px 12px; border-radius: 12px; }
     .ibtn { background: #0f172a; border: 1px solid #334155; color: #fff; padding: 6px 9px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #f8fafc; border-radius: 12px; overflow: hidden; border: 2px solid #334155; margin: 8px 0; }
-    .lgrid { display: grid; grid-template-columns: repeat(15, 1fr); grid-template-rows: repeat(15, 1fr); width: 100%; height: 100%; }
-    .lcell { border: 0.5px solid #94a3b866; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #334155; position: relative; }
+    .wrap { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #ffffff; border-radius: 16px; overflow: hidden; border: 4px solid #334155; box-shadow: 0 14px 35px #00000088; margin: 8px 0; }
+    #boardSvg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     .toks { position: absolute; inset: 0; pointer-events: none; }
-    .ltok { position: absolute; width: 5.2%; height: 5.2%; border-radius: 50%; border: 2px solid #ffffff; box-shadow: 0 2px 5px #0008; transform: translate(-50%, -50%); transition: left 0.18s ease, top 0.18s ease; pointer-events: auto; cursor: default; z-index: 4; }
-    .ltok.movable { cursor: pointer; z-index: 10; animation: pulseTok 0.8s infinite alternate; }
-    @keyframes pulseTok { 0% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 0 2px #fff, 0 0 10px #38bdf8; } 100% { transform: translate(-50%, -50%) scale(1.28); box-shadow: 0 0 0 3px #fde047, 0 0 14px #fde047; } }
+    .ltok { position: absolute; width: 5.4%; height: 5.4%; border-radius: 50%; border: 2px solid #ffffff; box-shadow: 0 3px 6px rgba(0,0,0,0.45), inset 0 2px 3px rgba(255,255,255,0.65); transform: translate(-50%, -50%); transition: left 0.18s ease, top 0.18s ease; pointer-events: auto; cursor: default; z-index: 4; }
+    .ltok.movable { cursor: pointer; z-index: 12; animation: pulseTok 0.7s infinite alternate; }
+    @keyframes pulseTok { 0% { transform: translate(-50%, -50%) scale(1.05); box-shadow: 0 0 0 2px #fff, 0 0 10px #0ea5e9; } 100% { transform: translate(-50%, -50%) scale(1.35); box-shadow: 0 0 0 3px #fde047, 0 0 16px #f59e0b; } }
     .msg { text-align: center; font-size: 13px; background: #1e293b; border: 1px solid #334155; padding: 8px; border-radius: 10px; font-weight: 600; }
     .pad { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; margin: 8px 0; }
     .dbtn { aspect-ratio: 1 / 1.05; border-radius: 11px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 18px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 #090d16; }
     .dbtn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .sb { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 6px; }
-    .pill { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 6px 8px; display: flex; justify-content: space-between; font-size: 12px; }
+    .sb { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; }
+    .pill { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 7px 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
     .pill.act { border-color: #38bdf8; background: #0f172a; }
     .ft { text-align: center; font-size: 11px; color: #64748b; margin-top: 8px; }
     #htpModal { position: fixed; inset: 0; z-index: 9998; background: rgba(9,13,22,0.88); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -68,7 +68,7 @@
           <span class="tag">🎲 PHYSIDIGITAL</span>
           <button id="themeBtn" class="mini-btn" type="button">☀️ Light Mode</button>
         </div>
-        <h1>Ludo King-Style</h1>
+        <h1>Ludo Arena</h1>
         <p class="sub">Real physical dice. Smart shared board.</p>
       </div>
 
@@ -77,10 +77,10 @@
         <button id="htpBtn" class="htp-btn" type="button" style="flex:1.4;">📖 How to Play</button>
       </div>
 
-      <div class="lbl-row"><span class="lbl">Players</span></div>
-      <div class="cnt" style="grid-template-columns: repeat(2, 1fr);">
-        <button class="cbtn on" data-n="2" type="button">2 Players</button>
-        <button class="cbtn" data-n="4" type="button">4 Players</button>
+      <div class="lbl-row"><span class="lbl">Players (2 Houses Each in 2P)</span></div>
+      <div class="cnt">
+        <button class="cbtn on" data-n="2" type="button">2 Players (2 Houses Each)</button>
+        <button class="cbtn" data-n="4" type="button">4 Players (1 House Each)</button>
       </div>
 
       <div class="lbl-row"><span class="lbl">Player Names</span></div>
@@ -100,7 +100,7 @@
     <div id="v2" style="display:none;">
       <div class="bar">
         <div style="display:flex;align-items:center;gap:8px;font-weight:700">
-          <span id="tdot" style="width:14px;height:14px;border-radius:50%;display:inline-block;"></span>
+          <span id="tdots" class="av-pair"></span>
           <span id="tname">Player 1's Turn</span>
         </div>
         <div style="display:flex;gap:5px">
@@ -110,7 +110,7 @@
       </div>
 
       <div class="wrap">
-        <div id="lgrid" class="lgrid"></div>
+        <svg id="boardSvg" viewBox="0 0 150 150"></svg>
         <div id="toks" class="toks"></div>
       </div>
 
@@ -130,21 +130,22 @@
   </div>
 
   <!-- FULL-SCREEN HOW TO PLAY MODAL -->
-  <div id="htpModal" class="hide" style="display:none;">
+  <div id="htpModal" style="display:none;">
     <div class="htp-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
         <h3 style="color:#38bdf8;font-size:17px;">📖 How to Play Ludo</h3>
         <button id="closeHtpTop" class="mini-btn" type="button">✕ Close</button>
       </div>
       <div class="htp-step"><div class="htp-num">1</div><div><b style="display:block;margin-bottom:2px;">Roll Physical Dice &amp; Tap 1–6</b>Toss your real die on the table and tap the matching number on the phone.</div></div>
-      <div class="htp-step"><div class="htp-num">2</div><div><b style="display:block;margin-bottom:2px;">Roll a 6 to Leave Yard</b>Tap any glowing token to move it. Rolling a 6 brings a token out and gives a bonus roll!</div></div>
-      <div class="htp-step"><div class="htp-num">3</div><div><b style="display:block;margin-bottom:2px;">Capture &amp; Safe Stars (★)</b>Land on an opponent to send them back to base. Star tiles protect you from capture.</div></div>
-      <div class="htp-step"><div class="htp-num">4</div><div><b style="display:block;margin-bottom:2px;">Race All 4 Home</b>Be the first player to bring all 4 tokens into the center triangle to win!</div></div>
+      <div class="htp-step"><div class="htp-num">2</div><div><b style="display:block;margin-bottom:2px;">2-Player Double-House Mode</b>In a 2-player match, each player controls <strong>2 opposite houses (8 tokens)</strong>! Tap any glowing token from either of your houses to move.</div></div>
+      <div class="htp-step"><div class="htp-num">3</div><div><b style="display:block;margin-bottom:2px;">Capture &amp; Safe Stars (★)</b>Land on an opponent to send them back to base. Star tiles protect tokens from capture.</div></div>
+      <div class="htp-step"><div class="htp-num">4</div><div><b style="display:block;margin-bottom:2px;">Race Your Tokens Home</b>Bring all of your tokens into the center triangles first to win!</div></div>
       <button id="closeHtpBtn" class="go" type="button" style="margin-top:8px;">Got It, Let's Play! ▶</button>
     </div>
   </div>
   <script>
-    var COLORS = new Array("#ef4444", "#22c55e", "#eab308", "#3b82f6");
+    var COLORS = new Array("#dc2626", "#16a34a", "#eab308", "#2563eb");
+    var LIGHTS = new Array("#fecaca", "#bbf7d0", "#fef08a", "#bfdbfe");
 
     var TRACK = new Array(
       new Array(6,1), new Array(6,2), new Array(6,3), new Array(6,4), new Array(6,5),
@@ -168,11 +169,12 @@
       new Array(new Array(13,7), new Array(12,7), new Array(11,7), new Array(10,7), new Array(9,7), new Array(8,7))
     );
 
+    // Exact center coordinates of the 4 circular pockets inside each yard
     var YARDS = new Array(
-      new Array(new Array(1.8,1.8), new Array(1.8,3.6), new Array(3.6,1.8), new Array(3.6,3.6)),
-      new Array(new Array(1.8,10.8), new Array(1.8,12.6), new Array(3.6,10.8), new Array(3.6,12.6)),
-      new Array(new Array(10.8,10.8), new Array(10.8,12.6), new Array(12.6,10.8), new Array(12.6,12.6)),
-      new Array(new Array(10.8,1.8), new Array(10.8,3.6), new Array(12.6,1.8), new Array(12.6,3.6))
+      new Array(new Array(1.6,1.6), new Array(1.6,3.4), new Array(3.4,1.6), new Array(3.4,3.4)),
+      new Array(new Array(1.6,10.6), new Array(1.6,12.4), new Array(3.4,10.6), new Array(3.4,12.4)),
+      new Array(new Array(10.6,10.6), new Array(10.6,12.4), new Array(12.4,10.6), new Array(12.4,12.4)),
+      new Array(new Array(10.6,1.6), new Array(10.6,3.4), new Array(12.4,1.6), new Array(12.4,3.4))
     );
 
     var START_IDX = new Array(0, 13, 26, 39);
@@ -183,8 +185,7 @@
 
     var saved = null;
     try { saved = JSON.parse(getStore("pd_ludo") || "null"); } catch (e) {}
-    var cnt = saved && saved.cnt ? saved.cnt : 2;
-    if (cnt !== 2 && cnt !== 4) cnt = 2;
+    var cnt = saved && (saved.cnt === 2 || saved.cnt === 4) ? saved.cnt : 2;
     var names = saved && saved.names ? saved.names : new Array("Player 1", "Player 2", "Player 3", "Player 4");
     var rules = saved && saved.rules ? saved.rules : { b6: 1, snd: 1 };
 
@@ -233,15 +234,23 @@
       for (var b = 0; b < btns.length; b++) btns[b].classList.toggle("on", Number(btns[b].getAttribute("data-n")) === cnt);
       var list = document.getElementById("plist");
       list.innerHTML = "";
-      var seatOrder = cnt === 2 ? new Array(0, 2) : new Array(0, 1, 2, 3);
+      var seatGroups = cnt === 2
+        ? new Array(new Array(0, 2), new Array(1, 3))
+        : new Array(new Array(0), new Array(1), new Array(2), new Array(3));
+
       for (var i = 0; i < cnt; i++) {
-        (function(idx, seat) {
+        (function(idx, seats) {
           var row = document.createElement("div");
           row.className = "prow";
-          row.innerHTML = '<div class="av" style="background:' + COLORS[seat] + '"></div><input id="pn' + idx + '" value="' + (names[idx] || "Player " + (idx + 1)) + '" maxlength="14" />';
+          var dotsHtml = '<div class="av-pair">';
+          for (var s = 0; s < seats.length; s++) {
+            dotsHtml += '<span class="av" style="background:' + COLORS[seats[s]] + '"></span>';
+          }
+          dotsHtml += '</div>';
+          row.innerHTML = dotsHtml + '<input id="pn' + idx + '" value="' + (names[idx] || "Player " + (idx + 1)) + '" maxlength="14" />';
           list.appendChild(row);
           row.querySelector("input").oninput = function() { names[idx] = this.value; saveSetup(); };
-        })(i, seatOrder[i]);
+        })(i, seatGroups[i]);
       }
     }
     drawSetup();
@@ -252,41 +261,62 @@
     }
 
     function buildBoard() {
-      var grid = document.getElementById("lgrid");
-      grid.innerHTML = "";
+      var svg = document.getElementById("boardSvg");
+      var out = '<rect x="0" y="0" width="150" height="150" fill="#ffffff"/>';
+
+      // Draw 15x15 Track Grid & Colored Home Lanes
       for (var r = 0; r < 15; r++) {
         for (var c = 0; c < 15; c++) {
-          var cell = document.createElement("div");
-          cell.className = "lcell";
-          var bg = "#ffffff";
-          if (r < 6 && c < 6) bg = "#fee2e2";
-          else if (r < 6 && c > 8) bg = "#dcfce7";
-          else if (r > 8 && c > 8) bg = "#fef9c3";
-          else if (r > 8 && c < 6) bg = "#dbeafe";
-          else if (r >= 6 && r <= 8 && c >= 6 && c <= 8) bg = "#0f172a";
-          else if (r === 7 && c >= 1 && c <= 5) bg = "#fca5a5";
-          else if (r === 6 && c === 1) bg = "#ef4444";
-          else if (c === 7 && r >= 1 && r <= 5) bg = "#86efac";
-          else if (r === 1 && c === 8) bg = "#22c55e";
-          else if (r === 7 && c >= 9 && c <= 13) bg = "#fde047";
-          else if (r === 8 && c === 13) bg = "#eab308";
-          else if (c === 7 && r >= 9 && r <= 13) bg = "#93c5fd";
-          else if (r === 13 && c === 6) bg = "#3b82f6";
+          if ((r < 6 && c < 6) || (r < 6 && c > 8) || (r > 8 && c > 8) || (r > 8 && c < 6) || (r >= 6 && r <= 8 && c >= 6 && c <= 8)) continue;
+          var fill = "#ffffff";
+          if ((r === 7 && c >= 1 && c <= 5) || (r === 6 && c === 1)) fill = COLORS[0];
+          else if ((c === 7 && r >= 1 && r <= 5) || (r === 1 && c === 8)) fill = COLORS[1];
+          else if ((r === 7 && c >= 9 && c <= 13) || (r === 8 && c === 13)) fill = COLORS[2];
+          else if ((c === 7 && r >= 9 && r <= 13) || (r === 13 && c === 6)) fill = COLORS[3];
 
-          cell.style.background = bg;
-          for (var s = 0; s < SAFE_TILES.length; s++) {
-            var st = TRACK[SAFE_TILES[s]];
-            if (st[0] === r && st[1] === c) cell.textContent = "★";
-          }
-          if (r === 7 && c === 7) { cell.textContent = "🏆"; cell.style.fontSize = "13px"; }
-          grid.appendChild(cell);
+          out += '<rect x="' + (c * 10) + '" y="' + (r * 10) + '" width="10" height="10" fill="' + fill + '" stroke="#cbd5e1" stroke-width="0.6"/>';
         }
       }
+
+      // Draw 4 Glossy Corner Yards with White Inner Boxes & Circular Pockets
+      var yardMeta = new Array(
+        { x: 0, y: 0, seat: 0 },
+        { x: 90, y: 0, seat: 1 },
+        { x: 90, y: 90, seat: 2 },
+        { x: 0, y: 90, seat: 3 }
+      );
+      for (var y = 0; y < yardMeta.length; y++) {
+        var ym = yardMeta[y];
+        out += '<rect x="' + ym.x + '" y="' + ym.y + '" width="60" height="60" fill="' + COLORS[ym.seat] + '" stroke="#1e293b" stroke-width="0.8"/>';
+        out += '<rect x="' + (ym.x + 9) + '" y="' + (ym.y + 9) + '" width="42" height="42" rx="8" fill="#ffffff"/>';
+        for (var p = 0; p < 4; p++) {
+          var yc = YARDS[ym.seat][p];
+          out += '<circle cx="' + ((yc[1] + 0.5) * 10) + '" cy="' + ((yc[0] + 0.5) * 10) + '" r="5.5" fill="' + LIGHTS[ym.seat] + '" stroke="' + COLORS[ym.seat] + '" stroke-width="1.2"/>';
+        }
+      }
+
+      // Draw Center 4-Triangle Goal Crown
+      out += '<polygon points="60,60 75,75 60,90" fill="' + COLORS[0] + '" stroke="#ffffff" stroke-width="0.8"/>';
+      out += '<polygon points="60,60 90,60 75,75" fill="' + COLORS[1] + '" stroke="#ffffff" stroke-width="0.8"/>';
+      out += '<polygon points="90,60 90,90 75,75" fill="' + COLORS[2] + '" stroke="#ffffff" stroke-width="0.8"/>';
+      out += '<polygon points="60,90 75,75 90,90" fill="' + COLORS[3] + '" stroke="#ffffff" stroke-width="0.8"/>';
+      out += '<circle cx="75" cy="75" r="5" fill="#ffffff" opacity="0.9"/>';
+
+      // Draw Safe Stars
+      for (var s = 0; s < SAFE_TILES.length; s++) {
+        var st = TRACK[SAFE_TILES[s]];
+        var isColoredStart = (SAFE_TILES[s] === 0 || SAFE_TILES[s] === 13 || SAFE_TILES[s] === 26 || SAFE_TILES[s] === 39);
+        out += '<text x="' + ((st[1] + 0.5) * 10) + '" y="' + ((st[0] + 0.72) * 10) + '" font-size="7" text-anchor="middle" fill="' + (isColoredStart ? "#ffffff" : "#64748b") + '">★</text>';
+      }
+
+      svg.innerHTML = out;
     }
 
-    function getTokenCoords(seat, step, tokIdx) {
+    function getTokenCoords(tokObj) {
+      var seat = tokObj.seat;
+      var step = tokObj.step;
       if (step === -1) {
-        var y = YARDS[seat][tokIdx];
+        var y = YARDS[seat][tokObj.yardSlot];
         return { r: y[0], c: y[1] };
       }
       if (step >= 51) {
@@ -304,12 +334,13 @@
       var wrap = document.getElementById("toks");
       wrap.innerHTML = "";
       for (var pIdx = 0; pIdx < P.length; pIdx++) {
-        for (var tIdx = 0; tIdx < 4; tIdx++) {
+        for (var tIdx = 0; tIdx < P[pIdx].tokens.length; tIdx++) {
           (function(pi, ti) {
+            var tok = P[pi].tokens[ti];
             var el = document.createElement("div");
             el.className = "ltok";
             el.id = "tok_" + pi + "_" + ti;
-            el.style.background = COLORS[P[pi].seat];
+            el.style.background = COLORS[tok.seat];
             el.onclick = function() {
               if (pi === turn && pendingRoll > 0 && movableTokens.indexOf(ti) !== -1) {
                 executeMove(ti);
@@ -324,14 +355,14 @@
 
     function updateAllPositions() {
       for (var pIdx = 0; pIdx < P.length; pIdx++) {
-        for (var tIdx = 0; tIdx < 4; tIdx++) {
-          var step = P[pIdx].tokens[tIdx];
-          var pos = getTokenCoords(P[pIdx].seat, step, tIdx);
+        for (var tIdx = 0; tIdx < P[pIdx].tokens.length; tIdx++) {
+          var tok = P[pIdx].tokens[tIdx];
+          var pos = getTokenCoords(tok);
           var el = document.getElementById("tok_" + pIdx + "_" + tIdx);
           if (el) {
-            var shift = (pIdx - 1.5) * 0.45;
-            el.style.left = ((pos.c + 0.5) * (100 / 15) + (step >= 0 ? shift : 0)) + "%";
-            el.style.top = ((pos.r + 0.5) * (100 / 15) + (step >= 0 ? shift : 0)) + "%";
+            var shift = tok.step >= 0 ? ((tok.seat - 1.5) * 0.45) : 0;
+            el.style.left = ((pos.c + 0.5) * (100 / 15) + shift) + "%";
+            el.style.top = ((pos.r + 0.5) * (100 / 15) + shift) + "%";
             el.classList.toggle("movable", pIdx === turn && pendingRoll > 0 && movableTokens.indexOf(tIdx) !== -1);
           }
         }
@@ -340,7 +371,11 @@
 
     function hud(message) {
       var cur = P[turn];
-      document.getElementById("tdot").style.background = COLORS[cur.seat];
+      var dotsHtml = "";
+      for (var s = 0; s < cur.seats.length; s++) {
+        dotsHtml += '<span style="width:13px;height:13px;border-radius:50%;background:' + COLORS[cur.seats[s]] + ';display:inline-block;"></span>';
+      }
+      document.getElementById("tdots").innerHTML = dotsHtml;
       document.getElementById("tname").textContent = over ? ("🏆 " + cur.name + " Wins!") : (cur.name + "'s Turn");
       document.getElementById("mute").textContent = rules.snd ? "🔊" : "🔇";
       if (message) document.getElementById("msg").textContent = message;
@@ -354,8 +389,11 @@
       sb.innerHTML = "";
       for (var p = 0; p < P.length; p++) {
         var homeCount = 0;
-        for (var t = 0; t < 4; t++) if (P[p].tokens[t] === 56) homeCount++;
-        sb.innerHTML += '<div class="pill ' + (p === turn && !over ? "act" : "") + '"><span><b style="color:' + COLORS[P[p].seat] + '">●</b> ' + P[p].name + '</span><b>' + homeCount + '/4 🏆</b></div>';
+        var totalToks = P[p].tokens.length;
+        for (var t = 0; t < totalToks; t++) if (P[p].tokens[t].step === 56) homeCount++;
+        var pDots = "";
+        for (var ps = 0; ps < P[p].seats.length; ps++) pDots += '<b style="color:' + COLORS[P[p].seats[ps]] + '">●</b>';
+        sb.innerHTML += '<div class="pill ' + (p === turn && !over ? "act" : "") + '"><span>' + pDots + ' ' + P[p].name + '</span><b>' + homeCount + '/' + totalToks + ' 🏆</b></div>';
       }
     }
     function wait(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
@@ -364,8 +402,8 @@
       if (busy || over || pendingRoll > 0) return;
       var cur = P[turn];
       var valid = new Array();
-      for (var t = 0; t < 4; t++) {
-        var st = cur.tokens[t];
+      for (var t = 0; t < cur.tokens.length; t++) {
+        var st = cur.tokens[t].step;
         if (st === -1 && d === 6) valid.push(t);
         else if (st >= 0 && st + d <= 56) valid.push(t);
       }
@@ -383,9 +421,7 @@
       movableTokens = valid;
       updateAllPositions();
 
-      var allInYard = true;
-      for (var v = 0; v < valid.length; v++) if (cur.tokens[valid[v]] !== -1) allInYard = false;
-      if (valid.length === 1 || allInYard) {
+      if (valid.length === 1) {
         executeMove(valid[0]);
       } else {
         beep(520, "sine", 0.1);
@@ -402,35 +438,36 @@
       hud();
 
       var cur = P[turn];
+      var tok = cur.tokens[tokIdx];
       var captured = false;
 
-      if (cur.tokens[tokIdx] === -1) {
-        cur.tokens[tokIdx] = 0;
+      if (tok.step === -1) {
+        tok.step = 0;
         beep(580, "triangle", 0.15);
         updateAllPositions();
         await wait(250);
       } else {
         for (var s = 0; s < d; s++) {
-          cur.tokens[tokIdx]++;
+          tok.step++;
           beep(380 + s * 40, "sine", 0.08);
           updateAllPositions();
           await wait(180);
         }
       }
 
-      var newStep = cur.tokens[tokIdx];
+      var newStep = tok.step;
       if (newStep >= 0 && newStep <= 50) {
-        var myGlobal = (START_IDX[cur.seat] + newStep) % 52;
+        var myGlobal = (START_IDX[tok.seat] + newStep) % 52;
         var isSafe = SAFE_TILES.indexOf(myGlobal) !== -1;
         if (!isSafe) {
           for (var op = 0; op < P.length; op++) {
             if (op === turn) continue;
-            for (var ot = 0; ot < 4; ot++) {
-              var opStep = P[op].tokens[ot];
-              if (opStep >= 0 && opStep <= 50) {
-                var opGlobal = (START_IDX[P[op].seat] + opStep) % 52;
+            for (var ot = 0; ot < P[op].tokens.length; ot++) {
+              var opTok = P[op].tokens[ot];
+              if (opTok.step >= 0 && opTok.step <= 50) {
+                var opGlobal = (START_IDX[opTok.seat] + opTok.step) % 52;
                 if (opGlobal === myGlobal) {
-                  P[op].tokens[ot] = -1;
+                  opTok.step = -1;
                   captured = true;
                 }
               }
@@ -453,13 +490,13 @@
       }
 
       var done = 0;
-      for (var c = 0; c < 4; c++) if (cur.tokens[c] === 56) done++;
-      if (done === 4) {
+      for (var c = 0; c < cur.tokens.length; c++) if (cur.tokens[c].step === 56) done++;
+      if (done === cur.tokens.length) {
         over = true;
         busy = false;
         beep(880, "triangle", 0.4);
         say(cur.name + " wins Ludo!");
-        hud("🏆 " + cur.name + " brought all 4 tokens home and won!");
+        hud("🏆 " + cur.name + " brought all tokens home and won!");
         return;
       }
 
@@ -481,43 +518,37 @@
     }
 
     document.getElementById("mute").onclick = function() { rules.snd = rules.snd ? 0 : 1; saveSetup(); hud(); };
-        document.getElementById("menu").onclick = function() {
-      var v1 = document.getElementById("v1");
-      var v2 = document.getElementById("v2");
-      v2.classList.add("hide");
-      v2.style.display = "none";
-      v1.classList.remove("hide");
-      v1.style.display = "block";
+    document.getElementById("menu").onclick = function() {
+      document.getElementById("v2").style.display = "none";
+      document.getElementById("v1").style.display = "block";
     };
 
     document.getElementById("go").onclick = function() {
       saveSetup();
-      rules = {
-        b6: document.getElementById("r6").checked ? 1 : 0,
-        snd: document.getElementById("rsnd").checked ? 1 : 0
-      };
+      rules = { b6: document.getElementById("r6").checked ? 1 : 0, snd: document.getElementById("rsnd").checked ? 1 : 0 };
       saveSetup();
-      var seatOrder = cnt === 2 ? new Array(0, 2) : new Array(0, 1, 2, 3);
+      var seatGroups = cnt === 2
+        ? new Array(new Array(0, 2), new Array(1, 3))
+        : new Array(new Array(0), new Array(1), new Array(2), new Array(3));
+
       P = new Array();
       for (var i = 0; i < cnt; i++) {
+        var mySeats = seatGroups[i];
+        var myTokens = new Array();
+        for (var s = 0; s < mySeats.length; s++) {
+          for (var y = 0; y < 4; y++) {
+            myTokens.push({ seat: mySeats[s], yardSlot: y, step: -1 });
+          }
+        }
         P.push({
           name: (names[i] || "").trim() || ("Player " + (i + 1)),
-          seat: seatOrder[i],
-          tokens: new Array(-1, -1, -1, -1)
+          seats: mySeats,
+          tokens: myTokens
         });
       }
-      turn = 0;
-      over = false;
-      busy = false;
-      pendingRoll = 0;
-
-      var v1 = document.getElementById("v1");
-      var v2 = document.getElementById("v2");
-      v1.classList.add("hide");
-      v1.style.display = "none";
-      v2.classList.remove("hide");
-      v2.style.display = "block";
-
+      turn = 0; over = false; busy = false; pendingRoll = 0;
+      document.getElementById("v1").style.display = "none";
+      document.getElementById("v2").style.display = "block";
       buildBoard();
       renderTokens();
       beep(520, "triangle", 0.15);
@@ -526,27 +557,10 @@
     };
 
     var htpModal = document.getElementById("htpModal");
-    function openHtp() {
-      beep(520, "sine", 0.08);
-      if (htpModal) {
-        htpModal.classList.remove("hide");
-        htpModal.style.display = "flex";
-      }
-    }
-    function closeHtp() {
-      beep(460, "sine", 0.08);
-      if (htpModal) {
-        htpModal.classList.add("hide");
-        htpModal.style.display = "none";
-      }
-    }
-
-    document.getElementById("htpBtn").onclick = openHtp;
-    document.getElementById("closeHtpBtn").onclick = closeHtp;
-    document.getElementById("closeHtpTop").onclick = closeHtp;
-    htpModal.onclick = function(e) {
-      if (e.target === htpModal) closeHtp();
-    };
+    document.getElementById("htpBtn").onclick = function() { htpModal.style.display = "flex"; };
+    document.getElementById("closeHtpBtn").onclick = function() { htpModal.style.display = "none"; };
+    document.getElementById("closeHtpTop").onclick = function() { htpModal.style.display = "none"; };
+    htpModal.onclick = function(e) { if (e.target === htpModal) htpModal.style.display = "none"; };
 
     var isLight = getStore("pd_theme") === "light";
     function applyTheme() {
@@ -555,9 +569,7 @@
     }
     applyTheme();
     document.getElementById("themeBtn").onclick = function() {
-      isLight = !isLight;
-      setStore("pd_theme", isLight ? "light" : "dark");
-      applyTheme();
+      isLight = !isLight; setStore("pd_theme", isLight ? "light" : "dark"); applyTheme();
     };
   </script>
 </body>
