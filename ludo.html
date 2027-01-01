@@ -78,9 +78,8 @@
       </div>
 
       <div class="lbl-row"><span class="lbl">Players</span></div>
-      <div class="cnt">
+      <div class="cnt" style="grid-template-columns: repeat(2, 1fr);">
         <button class="cbtn on" data-n="2" type="button">2 Players</button>
-        <button class="cbtn" data-n="3" type="button">3 Players</button>
         <button class="cbtn" data-n="4" type="button">4 Players</button>
       </div>
 
@@ -98,7 +97,7 @@
     </div>
 
     <!-- LUDO BOARD (#v2) -->
-    <div id="v2" class="hide" style="display:none;">
+    <div id="v2" style="display:none;">
       <div class="bar">
         <div style="display:flex;align-items:center;gap:8px;font-weight:700">
           <span id="tdot" style="width:14px;height:14px;border-radius:50%;display:inline-block;"></span>
@@ -185,6 +184,7 @@
     var saved = null;
     try { saved = JSON.parse(getStore("pd_ludo") || "null"); } catch (e) {}
     var cnt = saved && saved.cnt ? saved.cnt : 2;
+    if (cnt !== 2 && cnt !== 4) cnt = 2;
     var names = saved && saved.names ? saved.names : new Array("Player 1", "Player 2", "Player 3", "Player 4");
     var rules = saved && saved.rules ? saved.rules : { b6: 1, snd: 1 };
 
@@ -481,23 +481,43 @@
     }
 
     document.getElementById("mute").onclick = function() { rules.snd = rules.snd ? 0 : 1; saveSetup(); hud(); };
-    document.getElementById("menu").onclick = function() {
-      document.getElementById("v2").style.display = "none";
-      document.getElementById("v1").style.display = "block";
+        document.getElementById("menu").onclick = function() {
+      var v1 = document.getElementById("v1");
+      var v2 = document.getElementById("v2");
+      v2.classList.add("hide");
+      v2.style.display = "none";
+      v1.classList.remove("hide");
+      v1.style.display = "block";
     };
 
     document.getElementById("go").onclick = function() {
       saveSetup();
-      rules = { b6: document.getElementById("r6").checked ? 1 : 0, snd: document.getElementById("rsnd").checked ? 1 : 0 };
+      rules = {
+        b6: document.getElementById("r6").checked ? 1 : 0,
+        snd: document.getElementById("rsnd").checked ? 1 : 0
+      };
       saveSetup();
       var seatOrder = cnt === 2 ? new Array(0, 2) : new Array(0, 1, 2, 3);
       P = new Array();
       for (var i = 0; i < cnt; i++) {
-        P.push({ name: (names[i] || "").trim() || ("Player " + (i + 1)), seat: seatOrder[i], tokens: new Array(-1, -1, -1, -1) });
+        P.push({
+          name: (names[i] || "").trim() || ("Player " + (i + 1)),
+          seat: seatOrder[i],
+          tokens: new Array(-1, -1, -1, -1)
+        });
       }
-      turn = 0; over = false; busy = false; pendingRoll = 0;
-      document.getElementById("v1").style.display = "none";
-      document.getElementById("v2").style.display = "block";
+      turn = 0;
+      over = false;
+      busy = false;
+      pendingRoll = 0;
+
+      var v1 = document.getElementById("v1");
+      var v2 = document.getElementById("v2");
+      v1.classList.add("hide");
+      v1.style.display = "none";
+      v2.classList.remove("hide");
+      v2.style.display = "block";
+
       buildBoard();
       renderTokens();
       beep(520, "triangle", 0.15);
@@ -506,10 +526,27 @@
     };
 
     var htpModal = document.getElementById("htpModal");
-    document.getElementById("htpBtn").onclick = function() { htpModal.style.display = "flex"; };
-    document.getElementById("closeHtpBtn").onclick = function() { htpModal.style.display = "none"; };
-    document.getElementById("closeHtpTop").onclick = function() { htpModal.style.display = "none"; };
-    htpModal.onclick = function(e) { if (e.target === htpModal) htpModal.style.display = "none"; };
+    function openHtp() {
+      beep(520, "sine", 0.08);
+      if (htpModal) {
+        htpModal.classList.remove("hide");
+        htpModal.style.display = "flex";
+      }
+    }
+    function closeHtp() {
+      beep(460, "sine", 0.08);
+      if (htpModal) {
+        htpModal.classList.add("hide");
+        htpModal.style.display = "none";
+      }
+    }
+
+    document.getElementById("htpBtn").onclick = openHtp;
+    document.getElementById("closeHtpBtn").onclick = closeHtp;
+    document.getElementById("closeHtpTop").onclick = closeHtp;
+    htpModal.onclick = function(e) {
+      if (e.target === htpModal) closeHtp();
+    };
 
     var isLight = getStore("pd_theme") === "light";
     function applyTheme() {
@@ -518,7 +555,9 @@
     }
     applyTheme();
     document.getElementById("themeBtn").onclick = function() {
-      isLight = !isLight; setStore("pd_theme", isLight ? "light" : "dark"); applyTheme();
+      isLight = !isLight;
+      setStore("pd_theme", isLight ? "light" : "dark");
+      applyTheme();
     };
   </script>
 </body>
