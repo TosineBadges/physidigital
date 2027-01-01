@@ -422,7 +422,6 @@ body.light .game-card-info p {
       <div class="hero">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
           <span class="tag">🎲 PHYSIDIGITAL</span>
-          <button id="backHubBtn" class="mini-btn" type="button">← All Games</button>
           <button id="themeBtn" class="mini-btn" type="button">☀️ Light Mode</button>
         </div>
         <h1>Game Arcade</h1>
@@ -464,9 +463,14 @@ body.light .game-card-info p {
         <h1>Snakes &amp; Ladders</h1>
         <p class="sub">Real physical dice. Smart shared board.</p>
       </div>
-      <button id="htpBtn" class="htp-btn" type="button">
-        <span>📖 How to Play</span>
-      </button>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button id="goBackBtn" class="htp-btn" type="button" style="flex:1;margin-bottom:0;justify-content:center;gap:6px;">
+          <span>← Go Back</span>
+        </button>
+        <button id="htpBtn" class="htp-btn" type="button" style="flex:1.4;margin-bottom:0;justify-content:center;gap:6px;">
+          <span>📖 How to Play</span>
+        </button>
+      </div>
   <!-- FULL-SCREEN HOW TO PLAY MODAL -->
   <div id="htpModal" class="hide" style="display:none;">
     <div class="htp-modal-card">
@@ -898,7 +902,6 @@ body.light .game-card-info p {
       say("Game started. " + P[0].n + ", roll your dice");
       hud(P[0].n + ", roll your physical " + (rules.d2 ? "dice and tap 2–12" : "die and tap 1–6") + "!");
     };
-
     document.getElementById("menu").onclick = function() {
       var homeView = document.getElementById("v1");
       var gameView = document.getElementById("v2");
@@ -907,6 +910,7 @@ body.light .game-card-info p {
       homeView.classList.remove("hide");
       homeView.style.display = "block";
     };
+
     var htpModal = document.getElementById("htpModal");
     function openHtp() {
       beep(520, "sine", 0.08, 0);
@@ -937,6 +941,24 @@ body.light .game-card-info p {
         if (e.target === htpModal) closeHtp();
       };
     }
+
+    var goBackBtn = document.getElementById("goBackBtn");
+    if (goBackBtn) {
+      goBackBtn.onclick = function() {
+        beep(460, "sine", 0.08, 0);
+        var setupView = document.getElementById("v1");
+        var hubView = document.getElementById("v0");
+        if (setupView) {
+          setupView.classList.add("hide");
+          setupView.style.display = "none";
+        }
+        if (hubView) {
+          hubView.classList.remove("hide");
+          hubView.style.display = "block";
+        }
+      };
+    }
+
     var isLight = getStore("pd_theme") === "light";
     function applyTheme() {
       document.body.classList.toggle("light", isLight);
